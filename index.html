@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영업활동 성향 진단 리더관찰기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #F3F6FA;
+    --surface: #FFFFFF;
+    --surface-alt: #E8EEF6;
+    --ink: #15202E;
+    --ink-muted: #55637A;
+    --ink-faint: #8695AA;
+    --border: #D8E2EE;
+    --border-strong: #BECCDF;
+    --accent: #1E4A78;
+    --accent-ink: #F3F8FC;
+    --accent-soft: #D9E6F4;
+    --accent-soft-border: #A8C5E3;
+    --success: #3F8F5C;
+    --success-soft: #E1F1E5;
+    --success-soft-border: #BFDECB;
+    --warning: #B9812A;
+    --warning-soft: #F6ECD8;
+    --warning-soft-border: #E7D2A6;
+    --danger: #BD5240;
+    --danger-soft: #F7E5E1;
+    --danger-soft-border: #E9C4B9;
+    --shadow: 0 1px 2px rgba(21,32,46,0.05), 0 8px 24px -12px rgba(21,32,46,0.22);
+    --font-display: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0D1420; --surface: #131C2A; --surface-alt: #1A2434;
+      --ink: #E7EDF6; --ink-muted: #9FAEC3; --ink-faint: #6C7C93;
+      --border: #233044; --border-strong: #32425C;
+      --accent: #5A9BD6; --accent-ink: #0A1420;
+      --accent-soft: #1D3450; --accent-soft-border: #3A5A80;
+      --success: #6CBB86; --success-soft: #1B2E1F; --success-soft-border: #2D4C36;
+      --warning: #E0B15F; --warning-soft: #302711; --warning-soft-border: #4B3C1E;
+      --danger: #E28E7C; --danger-soft: #2F1D18; --danger-soft-border: #4C3128;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px -12px rgba(0,0,0,0.55);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0D1420; --surface: #131C2A; --surface-alt: #1A2434;
+    --ink: #E7EDF6; --ink-muted: #9FAEC3; --ink-faint: #6C7C93;
+    --border: #233044; --border-strong: #32425C;
+    --accent: #5A9BD6; --accent-ink: #0A1420;
+    --accent-soft: #1D3450; --accent-soft-border: #3A5A80;
+    --success: #6CBB86; --success-soft: #1B2E1F; --success-soft-border: #2D4C36;
+    --warning: #E0B15F; --warning-soft: #302711; --warning-soft-border: #4B3C1E;
+    --danger: #E28E7C; --danger-soft: #2F1D18; --danger-soft-border: #4C3128;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px -12px rgba(0,0,0,0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-display); line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 800px; margin: 0 auto; padding: 40px 24px 32px; }
+  body.has-bottombar .wrap { padding-bottom: 112px; }
+
+  header.page { margin: 0 0 28px; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-border);
+    padding: 5px 11px; border-radius: 100px; margin-bottom: 16px;
+  }
+
+  h1 { font-size: clamp(24px, 4vw, 32px); font-weight: 900; letter-spacing: -0.01em; margin: 0 0 12px; text-wrap: balance; }
+  .lede { color: var(--ink-muted); font-size: 14.5px; margin: 0 0 18px; max-width: 66ch; }
+
+  .part-head { margin: 40px 0 20px; padding-top: 8px; border-top: 2px solid var(--border-strong); }
+  .part-head:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+  .part-eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 6px; }
+  .part-title { font-size: 19px; font-weight: 800; margin: 0 0 6px; }
+  .part-desc { font-size: 13px; color: var(--ink-muted); margin: 0; max-width: 66ch; }
+
+  section.category { margin-bottom: 26px; }
+  section.category:last-child { margin-bottom: 0; }
+
+  .category-head {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .category-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .category-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+  .category-importance { margin-left: auto; font-size: 11px; color: var(--ink-faint); font-family: var(--font-mono); }
+
+  .qcard {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
+    border-radius: 10px; padding: 16px 18px; margin-bottom: 10px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .qcard:last-child { margin-bottom: 0; }
+  .qcard[data-answered="1"] { border-left-color: var(--accent); }
+
+  .qnum { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); font-weight: 700; margin-bottom: 4px; letter-spacing: 0.04em; }
+  .qsub { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .qtext { font-size: 14.5px; font-weight: 500; margin: 0 0 12px; text-wrap: balance; }
+
+  .level-choices { display: flex; flex-direction: column; gap: 7px; }
+  .level-choice {
+    display: flex; align-items: flex-start; gap: 10px; text-align: left; width: 100%;
+    padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface);
+    cursor: pointer; transition: background .12s ease, border-color .12s ease;
+  }
+  .level-choice:hover { background: var(--surface-alt); }
+  .level-choice .lc-badge {
+    flex: 0 0 auto; width: 22px; height: 22px; border-radius: 100px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--ink-muted);
+    background: var(--surface-alt); border: 1px solid var(--border-strong);
+  }
+  .level-choice .lc-text { font-size: 13px; line-height: 1.6; color: var(--ink-muted); padding-top: 1px; }
+  .level-choice.active { background: var(--accent-soft); border-color: var(--accent); }
+  .level-choice.active .lc-badge { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .level-choice.active .lc-text { color: var(--ink); font-weight: 500; }
+  .level-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .qevidence { margin-top: 10px; }
+  .qevidence textarea {
+    width: 100%; min-height: 44px; resize: vertical; font-family: var(--font-display); font-size: 12.5px;
+    padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink);
+  }
+  .qevidence label { display: block; font-size: 11px; color: var(--ink-faint); margin-bottom: 4px; }
+  .qhint { font-size: 11px; color: var(--warning); margin-top: 6px; display: none; }
+  .qhint.show { display: block; }
+
+  .bottombar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    background: var(--surface); border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 24px -16px rgba(21,32,46,0.35);
+  }
+  .bottombar-inner {
+    max-width: 800px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .bb-status { min-width: 0; }
+  .bb-progress { font-size: 12.5px; color: var(--ink-muted); margin: 0 0 6px; }
+  .bb-track { position: relative; width: 180px; max-width: 40vw; height: 6px; border-radius: 4px; background: var(--surface-alt); overflow: hidden; }
+  .bb-track-fill { position: absolute; inset: 0; width: 0%; background: var(--accent); border-radius: 4px; transition: width .2s ease; }
+
+  .btn {
+    font-family: var(--font-display); font-size: 13.5px; font-weight: 700;
+    padding: 11px 18px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+    transition: background .12s ease, border-color .12s ease; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-alt); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; border-color: transparent; padding-left: 4px; padding-right: 4px; color: var(--ink-muted); }
+  .btn.ghost:hover { background: transparent; color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .result-view { padding: 40px 24px 64px; }
+  .result-view[hidden] { display: none; }
+  .result-page { max-width: 760px; margin: 0 auto; }
+  .back-btn { margin-bottom: 22px; display: inline-flex; align-items: center; }
+
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 30px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .result-card h2 { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+  .result-card h3 { font-size: 14px; font-weight: 700; margin: 18px 0 8px; color: var(--accent); }
+  .result-card h3:first-child { margin-top: 0; }
+  .result-card .card-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px; }
+  .result-card p.rtext { font-size: 13.5px; line-height: 1.8; color: var(--ink); margin: 0 0 12px; }
+  .result-card p.rtext:last-child { margin-bottom: 0; }
+  .status-banner { display: inline-flex; align-items:center; gap:8px; font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 8px; margin-bottom: 16px; }
+  .status-banner.ok { background: var(--success-soft); color: var(--success); }
+  .status-banner.limited { background: var(--warning-soft); color: var(--warning); }
+
+  .badge {
+    display: inline-flex; align-items: center; font-size: 12px; font-weight: 700;
+    padding: 4px 11px; border-radius: 100px; white-space: nowrap;
+  }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .badge.warning { background: var(--warning-soft); color: var(--warning); }
+  .badge.success { background: var(--success-soft); color: var(--success); }
+  .badge.none { background: var(--surface-alt); color: var(--ink-faint); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 22px; }
+  @media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat-tile { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--surface-alt); }
+  .stat-tile .st-label { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+  .stat-tile .st-num { font-family: var(--font-mono); font-size: 22px; font-weight: 700; line-height: 1; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .stat-tile .st-num.st-text { font-family: var(--font-display); font-size: 15px; line-height: 1.3; }
+  .stat-tile .st-avg { font-size: 11px; color: var(--ink-faint); margin-bottom: 8px; }
+
+  .verdict-text { font-size: 14px; line-height: 1.75; color: var(--ink); margin: 0; }
+
+  .perspective {
+    background: var(--accent-soft); border: 1px solid var(--accent-soft-border); border-radius: 10px;
+    padding: 16px 18px; margin: 0 0 4px;
+  }
+  .perspective .p-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  .perspective .p-main { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0; line-height: 1.7; }
+
+  .item-table-wrap { overflow-x: auto; margin-bottom: 4px; }
+  table.item-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.item-table th {
+    text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-faint);
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 0 10px 8px; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.item-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; white-space: nowrap; }
+  table.item-table td.wrap-cell { white-space: normal; min-width: 160px; }
+  table.item-table tr:last-child td { border-bottom: none; }
+  .num-cell { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .step-list { display: flex; flex-direction: column; gap: 12px; }
+  .step-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface-alt); }
+  .step-title { font-size: 13.5px; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .step-title .step-num {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--accent);
+    padding: 2px 9px; border-radius: 100px; flex: 0 0 auto;
+  }
+  .step-text { font-size: 12.5px; color: var(--ink-muted); line-height: 1.7; margin: 0; }
+
+  .note-box { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; background: var(--surface-alt); }
+  .note-box p { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); margin: 0; }
+  .note-box p + p { margin-top: 10px; }
+
+  ul.q-list { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  ul.q-list li { font-size: 13px; line-height: 1.7; color: var(--ink); padding-left: 18px; position: relative; }
+  ul.q-list li::before { content: "•"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
+
+  .result-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .result-actions .btn { flex: 1; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px);
+    background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500;
+    padding: 10px 18px; border-radius: 8px; opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease; z-index: 30; box-shadow: var(--shadow);
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .view-enter { animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .view-enter { animation: none !important; }
+  }
+
+  footer.page { margin: 40px auto 0; font-size: 11.5px; color: var(--ink-faint); text-align: center; }
+  footer.page .copyright { margin: 6px 0 0; }
+
+  [hidden] { display: none !important; }
+
+  /* ===== Language switch ===== */
+  .lang-switch {
+    position: fixed; top: 14px; right: 14px; z-index: 50;
+    display: inline-flex; background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 100px; padding: 3px; box-shadow: var(--shadow);
+  }
+  .lang-btn {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    border: none; background: transparent; color: var(--ink-muted); cursor: pointer;
+    padding: 6px 12px; border-radius: 100px; transition: background .12s ease, color .12s ease;
+  }
+  .lang-btn.active { background: var(--accent); color: var(--accent-ink); }
+  .lang-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 480px) {
+    .lang-switch { top: 10px; right: 10px; }
+  }
+
+  /* ===== Intake screen (관찰 대상 기본 정보) ===== */
+  .info-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+  .info-card {
+    width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 34px 32px; box-shadow: var(--shadow); position: relative;
+  }
+  .info-desc { color: var(--ink-muted); font-size: 13.5px; margin: 0 0 18px; line-height: 1.65; max-width: 60ch; }
+  .info-notice {
+    display: flex; gap: 10px; align-items: flex-start; background: var(--warning-soft);
+    border: 1px solid var(--warning-soft-border); border-radius: 10px; padding: 14px 16px; margin: 0 0 24px;
+  }
+  .info-notice .in-icon { flex: 0 0 auto; font-size: 15px; line-height: 1.4; }
+  .info-notice ul { margin: 4px 0 0; padding-left: 18px; }
+  .info-notice li { font-size: 12.5px; line-height: 1.7; color: var(--ink-muted); }
+  .info-notice li + li { margin-top: 2px; }
+  .info-notice p.in-title { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--warning); }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 4px; }
+  .info-field { margin-bottom: 14px; }
+  .info-field.full { grid-column: 1 / -1; }
+  .info-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-faint); margin-bottom: 6px; }
+  .info-field label .req { color: var(--danger); margin-left: 2px; }
+  .info-field input, .info-field textarea {
+    width: 100%; font-family: var(--font-display); font-size: 14px; font-weight: 500; padding: 10px 12px;
+    border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+  }
+  .info-field textarea { min-height: 56px; resize: vertical; font-size: 13px; }
+  .info-field input:focus-visible, .info-field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .info-error { font-size: 12.5px; color: var(--danger); margin: 4px 0 14px; }
+  .info-submit-row { margin-top: 6px; }
+  .info-submit-row .btn { width: 100%; }
+  @media (max-width: 480px) {
+    .info-grid { grid-template-columns: 1fr; }
+    .info-card { padding: 26px 22px; }
+  }
+
+  /* profile summary strip shown at top of survey + result */
+  .profile-strip {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12.5px; color: var(--ink-muted);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px;
+  }
+  .profile-strip b { color: var(--ink); font-weight: 700; }
+  .profile-strip .edit-link {
+    margin-left: auto; background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 600;
+    cursor: pointer; text-decoration: underline; font-family: var(--font-display); padding: 0;
+  }
+
+  .new-profile-link {
+    display: block; text-align: center; margin-top: 12px; font-size: 12px; color: var(--ink-faint);
+    background: none; border: none; cursor: pointer; text-decoration: underline; font-family: var(--font-display);
+  }
+  .new-profile-link:hover { color: var(--ink-muted); }
+
+  /* ===== Print / PDF output ===== */
+  .print-footer { display: none; }
+  @media print {
+    body.has-bottombar .wrap { padding-bottom: 0; }
+    #infoView, #surveyView, #bottomBar, .back-btn, .result-actions, .new-profile-link, .toast, .lang-switch {
+      display: none !important;
+    }
+    body { background: #fff; }
+    .result-view { padding: 0; }
+    .result-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; page-break-inside: avoid; }
+    footer.page { display: none; }
+    .print-footer {
+      display: block; position: fixed; left: 0; right: 0; bottom: 0; text-align: center;
+      font-size: 10px; color: #666; padding: 8px 0; border-top: 1px solid #ddd; background: #fff;
+    }
+  }
+</style>
+
+
+</head><body>
+
+<div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+  <button type="button" class="lang-btn active" data-lang="ko">KO</button>
+  <button type="button" class="lang-btn" data-lang="en">EN</button>
+</div>
+
+<section class="info-view" id="infoView">
+  <div class="info-card">
+    <span class="eyebrow">LEADER OBSERVATION DIAGNOSTIC · B2B SALES ARCHITECTURE</span>
+    <h1 class="gate-title" style="font-size:22px;font-weight:900;margin:4px 0 10px;" data-i18n="intakeTitle">관찰 대상 기본 정보</h1>
+    <p class="info-desc" data-i18n="intakeDesc">진단을 시작하기 전에 관찰 대상 영업사원의 기본 정보를 입력하십시오. 여기서 입력한 정보는 결과 보고서 상단과 PDF 출력물에 함께 표시됩니다.</p>
+
+    <div class="info-notice">
+      <span class="in-icon">⚠</span>
+      <div>
+        <p class="in-title" data-i18n="noticeTitle">진단 도구 사용 시 유의사항</p>
+        <ul>
+          <li data-i18n="noticeLi1">이 진단은 사람에 대한 평가·판단의 절대적 기준이 아니며, 영업활동 코칭·소통을 위한 참고 자료로만 활용하십시오.</li>
+          <li data-i18n="noticeLi2">각 문항에 응답할 때는 "바람직하다고 생각되는 모습"이 아니라, 최근 90일 동안 실제로 관찰·확인된 내용을 그대로 선택해 주십시오.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-field full">
+        <label for="infoName"><span data-i18n="labelName">영업사원 이름</span><span class="req">*</span></label>
+        <input type="text" id="infoName" autocomplete="off" placeholder="예: 홍길동" data-i18n-placeholder="placeholderName" />
+      </div>
+      <div class="info-field">
+        <label for="infoTeam"><span data-i18n="labelTeam">소속·팀</span></label>
+        <input type="text" id="infoTeam" autocomplete="off" placeholder="예: 영업1팀" data-i18n-placeholder="placeholderTeam" />
+      </div>
+      <div class="info-field">
+        <label for="infoTitle"><span data-i18n="labelTitle">직급·직책</span></label>
+        <input type="text" id="infoTitle" autocomplete="off" placeholder="예: 대리" data-i18n-placeholder="placeholderTitle" />
+      </div>
+      <div class="info-field">
+        <label for="infoObserver"><span data-i18n="labelObserver">관찰자(리더) 이름</span></label>
+        <input type="text" id="infoObserver" autocomplete="off" placeholder="예: 김리더" data-i18n-placeholder="placeholderObserver" />
+      </div>
+      <div class="info-field">
+        <label for="infoDate"><span data-i18n="labelDate">진단일</span></label>
+        <input type="date" id="infoDate" />
+      </div>
+      <div class="info-field">
+        <label for="infoPeriodStart"><span data-i18n="labelPeriodStart">관찰기간 시작일</span></label>
+        <input type="date" id="infoPeriodStart" />
+      </div>
+      <div class="info-field">
+        <label for="infoPeriodEnd"><span data-i18n="labelPeriodEnd">관찰기간 종료일</span></label>
+        <input type="date" id="infoPeriodEnd" />
+      </div>
+      <div class="info-field full">
+        <label for="infoNote"><span data-i18n="labelNote">비고 (선택)</span></label>
+        <textarea id="infoNote" placeholder="예: 담당 고객사, 특이사항 등" data-i18n-placeholder="placeholderNote"></textarea>
+      </div>
+    </div>
+    <p class="info-error" id="infoError" hidden></p>
+    <div class="info-submit-row">
+      <button class="btn primary" id="infoSubmitBtn" type="button" data-i18n="btnStart">진단 시작 →</button>
+    </div>
+    <footer class="page" style="margin-top:22px;">Copyright © 2026 B2B Sales Architecture. All Rights Reserved.</footer>
+  </div>
+</section>
+
+<div class="wrap" id="wrap" hidden>
+
+  <main id="surveyView">
+    <header class="page">
+      <span class="eyebrow">LEADER OBSERVATION DIAGNOSTIC</span>
+      <h1 data-i18n="surveyH1">영업사원 영업활동 성향 진단 — 리더 관찰</h1>
+      <p class="lede" data-i18n="surveyLede">최근 90일 동안 리더가 직접 관찰한 이 영업사원의 실제 행동을 기준으로 21개 문항에 응답합니다. 각 문항마다 Level 1~5로 구체화된 행동 기준 중 실제 관찰과 가장 가까운 수준을 선택하십시오. "바람직하다고 생각되는 모습"이 아니라, 실제로 관찰·확인된 구체적 행동을 그대로 선택해 주십시오. 이 결과는 영업활동 코칭·소통 참고용이며, 사람에 대한 절대적 평가 기준이 아닙니다. 응답을 마치면 코칭 목적의 리더용 분석 보고서를 확인할 수 있습니다.</p>
+      <div class="profile-strip" id="profileStripSurvey"></div>
+    </header>
+
+    <div class="part-head">
+      <div class="part-eyebrow" data-i18n="partEyebrow">21문항 · 행동 관찰</div>
+      <h2 class="part-title" data-i18n="partTitle">행동 관찰 — 최근 90일 실제 행동 기준</h2>
+      <p class="part-desc" data-i18n="partDesc">각 문항에서 이 영업사원의 실제 행동과 가장 가까운 Level을 선택하십시오. Level 4 이상을 선택한 경우, 가능하면 구체적 관찰 사례를 함께 기록해 두면 코칭 대화와 보고서 해석의 신뢰도가 높아집니다.</p>
+    </div>
+    <div class="questions" id="questions"></div>
+  </main>
+
+  <div class="bottombar" id="bottomBar">
+    <div class="bottombar-inner">
+      <div class="bb-status">
+        <p class="bb-progress" id="bbProgress">총 21개 문항 중 0개 완료</p>
+        <div class="bb-track"><div class="bb-track-fill" id="bbTrackFill"></div></div>
+      </div>
+      <button class="btn primary" id="viewResultBtn" type="button" data-i18n="btnViewResult">결과 보기 →</button>
+    </div>
+  </div>
+
+  <section class="result-view" id="resultView" hidden>
+    <div class="result-page" id="resultPage">
+      <button class="btn ghost back-btn" id="backBtn" type="button" data-i18n="btnBack">← 관찰 문항으로 돌아가기</button>
+      <div id="resultBody"></div>
+      <div class="result-actions">
+        <button class="btn" id="resetBtn" type="button" data-i18n="btnRestart">다시 진단하기</button>
+        <button class="btn" id="pdfBtn" type="button" data-i18n="btnPdf">PDF로 저장</button>
+        <button class="btn primary" id="copyBtn" type="button" data-i18n="btnCopy">결과 복사</button>
+      </div>
+      <button class="new-profile-link" id="newProfileBtn" type="button" data-i18n="linkNewProfile">다른 영업사원 진단하기 (정보 다시 입력)</button>
+      <footer class="page" id="resultFooter"><span data-i18n="footerNote">영업활동 성향 진단 (리더 관찰용) · 코칭·교육 우선순위 판단용이며 인사평가 단독 근거로 사용하지 않습니다</span>
+        <p class="copyright">Copyright © 2026 B2B Sales Architecture. All Rights Reserved.</p>
+      </footer>
+    </div>
+  </section>
+
+  <footer class="page" id="pageFooter"><span data-i18n="footerNote">영업활동 성향 진단 (리더 관찰용) · 코칭·교육 우선순위 판단용이며 인사평가 단독 근거로 사용하지 않습니다</span>
+    <p class="copyright">Copyright © 2026 B2B Sales Architecture. All Rights Reserved.</p>
+  </footer>
+</div>
+
+<div class="print-footer">Copyright © 2026 B2B Sales Architecture. All Rights Reserved.</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="tool-data" type="application/json">{
+ "groupOrder": [
+  "고객 통찰·대화",
+  "가치 제안·비즈니스 케이스",
+  "Buying Center·신뢰",
+  "고객·기회 전략",
+  "파이프라인·실행",
+  "협상·의사결정 촉진",
+  "자기관리·디지털 실행"
+ ],
+ "questions": [
+  {
+   "id": "Q01",
+   "group": "고객 통찰·대화",
+   "sub": {
+    "ko": "발견 질문",
+    "en": "Discovery Questions"
+   },
+   "q": {
+    "ko": "최근 90일 동안 주요 기회에서 고객의 현상·원인·영향·우선순위를 질문으로 구조화했다.",
+    "en": "Over the last 90 days, in key opportunities this salesperson structured questions to surface the customer's current situation, root causes, impact, and priorities."
+   },
+   "levels": {
+    "ko": [
+     "고객에게 질문하기보다 제품과 솔루션 설명 위주로 미팅을 진행하며, 발견 질문이나 그 기록을 거의 남기지 않는다.",
+     "준비한 질문은 사용하지만 표면적 요구 확인에 그친다.",
+     "현상–원인–영향을 일관되게 확인하고 CRM에 남긴다.",
+     "부서별 관점을 교차 검증하여 핵심 문제와 우선순위를 합의한다.",
+     "고객이 미처 정의하지 못한 문제와 변화 필요성을 스스로 명료화하도록 이끈다."
+    ],
+    "en": [
+     "Tends to run meetings around product and solution explanations rather than asking questions, with little to no discovery-question activity or record of it.",
+     "Uses prepared questions but stops at surface-level needs confirmation.",
+     "Consistently confirms situation–cause–impact and logs it in the CRM.",
+     "Cross-checks perspectives across departments to align on the core problem and priorities.",
+     "Guides the customer to clarify, on their own, a problem and need for change they had not yet articulated."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 10월 2주 A사 미팅에서 ‘지금 어떤 어려움을 겪고 계신가요’로 시작해 원인과 영향까지 질문으로 확인함",
+    "en": "e.g., In a mid-October meeting with Account A, opened with “What challenges are you facing right now?” and used follow-up questions to confirm root cause and impact"
+   }
+  },
+  {
+   "id": "Q02",
+   "group": "고객 통찰·대화",
+   "sub": {
+    "ko": "경청·확인",
+    "en": "Listening & Confirmation"
+   },
+   "q": {
+    "ko": "고객의 핵심 발언을 요약하고 가정·이견·미확인 사항을 확인하여 다음 질문에 반영했다.",
+    "en": "Summarized the customer's key statements and checked assumptions, disagreements, and unconfirmed points, feeding them into the next questions."
+   },
+   "levels": {
+    "ko": [
+     "미팅 중 본인이 말하는 비중이 높고, 고객의 발언 내용을 요약하거나 다시 확인하는 모습이 거의 관찰되지 않는다.",
+     "요약은 하지만 가정이나 이견을 검증하지 않는다.",
+     "핵심 발언을 요약·확인하고 후속 질문으로 연결한다.",
+     "여러 이해관계자의 상충된 발언을 구분하여 쟁점을 재정의한다.",
+     "고객 조직의 언어로 공통 이해를 만들고 의사결정 대화를 촉진한다."
+    ],
+    "en": [
+     "Talks more than listens in meetings, and rarely summarizes or re-confirms what the customer actually said.",
+     "Summarizes but does not test assumptions or disagreements.",
+     "Summarizes and confirms key statements, then links them to follow-up questions.",
+     "Distinguishes conflicting statements across multiple stakeholders to reframe the real issue.",
+     "Builds shared understanding in the customer organization's own language and facilitates decision-making conversations."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객이 ‘예산은 문제 없다’고 했을 때 이를 그대로 넘기지 않고 ‘구체적으로 어느 정도 범위인가요’라고 재확인함",
+    "en": "e.g., When the customer said “budget isn't an issue,” didn't take it at face value and asked, “Could you tell me roughly what range that is?”"
+   }
+  },
+  {
+   "id": "Q03",
+   "group": "고객 통찰·대화",
+   "sub": {
+    "ko": "관점 전환",
+    "en": "Reframing"
+   },
+   "q": {
+    "ko": "Why Change–Why Now–Why Us의 논리로 고객의 변화 필요성과 시급성을 형성했다.",
+    "en": "Shaped the customer's need for change and urgency using Why Change–Why Now–Why Us logic."
+   },
+   "levels": {
+    "ko": [
+     "제품의 기능이나 가격 설명에 머무르며, 고객이 지금 변화해야 하는 이유나 시급성은 거의 다루지 않는다.",
+     "변화 필요성은 언급하지만 고객 근거가 약하다.",
+     "고객 데이터와 문제 영향으로 변화 필요성과 시급성을 설명한다.",
+     "미변화 비용과 대안별 결과를 비교하여 내부 논의를 촉진한다.",
+     "경영 의제와 연결하여 고객이 변화 결정을 주도하도록 만든다."
+    ],
+    "en": [
+     "Stays with explaining product features or pricing, and rarely addresses why the customer needs to change now or how urgent it is.",
+     "Mentions the need for change but with weak customer-specific grounding.",
+     "Explains the need for change and urgency using customer data and problem impact.",
+     "Compares the cost of inaction against alternative outcomes to drive internal discussion.",
+     "Connects the issue to the executive agenda so the customer takes the lead in deciding to change."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객에게 현재 방식을 유지할 때의 손실을 구체적 수치로 보여주며 ‘왜 지금 바꿔야 하는지’ 논리로 설명함",
+    "en": "e.g., Showed the customer concrete figures on the cost of staying with the current approach, framed around “why change now”"
+   }
+  },
+  {
+   "id": "Q04",
+   "group": "가치 제안·비즈니스 케이스",
+   "sub": {
+    "ko": "가치 가설",
+    "en": "Value Hypothesis"
+   },
+   "q": {
+    "ko": "고객의 문제·원하는 결과·차별적 해결방안을 하나의 가치 가설로 연결했다.",
+    "en": "Connected the customer's problem, desired outcome, and differentiated solution into a single value hypothesis."
+   },
+   "levels": {
+    "ko": [
+     "일반적으로 제품의 기능과 장점 위주로 제시하며, 고객의 문제나 기대 결과와는 뚜렷하게 연결 짓지 않는다.",
+     "고객 문제를 반영하지만 결과와 차별성이 모호하다.",
+     "문제–해결–결과를 명확히 연결한 가치 가설을 제시한다.",
+     "이해관계자별 가치 가설을 검증하고 수정한다.",
+     "고객과 공동으로 가치 가설을 설계하고 내부 확산 자료로 만든다."
+    ],
+    "en": [
+     "Generally presents product features and benefits in general terms, without clearly connecting them to the customer's specific problem or desired outcome.",
+     "Reflects the customer's problem but outcome and differentiation remain vague.",
+     "Presents a value hypothesis that clearly links problem–solution–outcome.",
+     "Tests and revises the value hypothesis separately for each stakeholder.",
+     "Co-designs the value hypothesis with the customer and turns it into material for internal advocacy."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객의 재고 비용 문제와 원하는 결과(리드타임 단축)를 당사 솔루션의 차별점과 하나의 문장으로 연결해 제시함",
+    "en": "e.g., Connected the customer's inventory-cost problem and desired outcome (shorter lead time) to our solution's differentiator in a single statement"
+   }
+  },
+  {
+   "id": "Q05",
+   "group": "가치 제안·비즈니스 케이스",
+   "sub": {
+    "ko": "경제적 가치",
+    "en": "Economic Value"
+   },
+   "q": {
+    "ko": "TCO·ROI·미변화 비용을 고객 데이터와 명시적 가정으로 산출했다.",
+    "en": "Quantified TCO, ROI, and the cost of inaction using customer data and explicit assumptions."
+   },
+   "levels": {
+    "ko": [
+     "투자 대비 효과나 비용을 금액으로 수치화하지 않고, 정성적인 설명에만 머무른다.",
+     "일반 수치나 내부 추정만 제시한다.",
+     "고객 데이터와 가정을 구분하여 TCO 또는 ROI를 산출한다.",
+     "고객사 재무·운영 담당자와 가정을 검증하고 민감도 분석을 제시한다.",
+     "고객의 투자심의 기준에 맞춘 비즈니스 케이스로 예산 결정을 지원한다."
+    ],
+    "en": [
+     "Does not quantify financial impact in numbers, staying at a qualitative level only.",
+     "Presents only generic figures or internal estimates.",
+     "Separates customer data from assumptions to calculate TCO or ROI.",
+     "Validates assumptions with the customer's finance or operations contacts and presents a sensitivity analysis.",
+     "Supports the budget decision with a business case tailored to the customer's investment review criteria."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객이 제공한 현재 운영비 데이터를 바탕으로 3년 TCO와 ROI를 계산해 제시함",
+    "en": "e.g., Calculated 3-year TCO and ROI using the customer's own operating-cost data"
+   }
+  },
+  {
+   "id": "Q06",
+   "group": "가치 제안·비즈니스 케이스",
+   "sub": {
+    "ko": "차별화 증거",
+    "en": "Evidence of Differentiation"
+   },
+   "q": {
+    "ko": "경쟁 대안과 비교하여 고객이 중요하게 보는 차이를 데이터·사례·검증 방법으로 입증했다.",
+    "en": "Demonstrated, with data, case studies, and verification methods, the differences the customer actually cares about versus competing alternatives."
+   },
+   "levels": {
+    "ko": [
+     "경쟁 대안과 어떻게 다른지는 언급하지만, 데이터나 사례 등 구체적 근거 없이 느낌이나 주장 수준에 머무른다.",
+     "기능 차이를 나열하지만 고객 중요도와 연결되지 않는다.",
+     "고객 기준에 따라 대안별 차이와 근거를 제시한다.",
+     "고객 환경의 파일럿·레퍼런스로 차별 가치를 검증한다.",
+     "평가기준 자체를 고객 가치 중심으로 재구성하여 경쟁 방식을 바꾼다."
+    ],
+    "en": [
+     "Mentions how the offering differs from competing alternatives, but without concrete data or case evidence — more impression than proof.",
+     "Lists feature differences but does not connect them to what the customer values.",
+     "Presents differences and supporting evidence for each alternative against the customer's own criteria.",
+     "Validates differentiated value through pilots or references in the customer's own environment.",
+     "Reshapes the evaluation criteria themselves around customer value, changing how the competition is framed."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 경쟁사 대비 처리 속도 차이를 고객 환경에서 측정한 수치와 유사 고객 사례로 입증함",
+    "en": "e.g., Proved the processing-speed gap versus a competitor with numbers measured in the customer's own environment plus a comparable customer case"
+   }
+  },
+  {
+   "id": "Q07",
+   "group": "Buying Center·신뢰",
+   "sub": {
+    "ko": "이해관계자 매핑",
+    "en": "Stakeholder Mapping"
+   },
+   "q": {
+    "ko": "의사결정자·사용자·영향자·반대자·조달 등 Buying Center를 최신 상태로 관리했다.",
+    "en": "Kept the Buying Center — decision-makers, users, influencers, blockers, procurement — mapped and current."
+   },
+   "levels": {
+    "ko": [
+     "주로 접촉하는 담당자 한 명에게 의존하며, 그 외 의사결정에 관여하는 다른 사람이 누구인지 파악하려 하지 않는다.",
+     "일부 관계자는 알지만 역할과 영향력을 구분하지 못한다.",
+     "핵심 이해관계자의 역할·관심·영향력을 CRM에 기록한다.",
+     "관계 공백과 반대 요인을 분석하여 접촉 계획을 실행한다.",
+     "공식·비공식 권력구조와 합의 경로까지 반영해 의사결정 전략을 조정한다."
+    ],
+    "en": [
+     "Relies on a single primary contact and makes little effort to identify who else is actually involved in the decision.",
+     "Is aware of some stakeholders but cannot distinguish their roles or influence.",
+     "Logs key stakeholders' roles, interests, and influence in the CRM.",
+     "Analyzes relationship gaps and sources of resistance and executes an outreach plan.",
+     "Adjusts the decision-making strategy to reflect both formal and informal power structures and consensus paths."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 구매팀 담당자 외에 실제 사용 부서장과 재무 승인자가 누구인지 확인해 CRM에 기록함",
+    "en": "e.g., Identified who the actual using-department head and financial approver are, beyond the procurement contact, and logged it in CRM"
+   }
+  },
+  {
+   "id": "Q08",
+   "group": "Buying Center·신뢰",
+   "sub": {
+    "ko": "Champion 검증",
+    "en": "Champion Verification"
+   },
+   "q": {
+    "ko": "내부 옹호자가 영향력·정보 접근·변화 의지·내부 행동을 실제로 보이는지 검증했다.",
+    "en": "Verified whether an internal advocate actually demonstrates influence, access to information, willingness to change, and real internal action."
+   },
+   "levels": {
+    "ko": [
+     "자신에게 호의적으로 대하는 접촉자를 별다른 검증 없이 그대로 Champion으로 간주한다.",
+     "지지 의사는 확인했지만 내부 행동은 검증하지 않았다.",
+     "영향력과 정보 접근성을 확인하고 구체적 내부 행동을 요청한다.",
+     "Champion과 공동으로 반대자 대응 및 내부 확산 계획을 실행한다.",
+     "여러 부서의 옹호자 네트워크가 자율적으로 변화를 추진하도록 지원한다."
+    ],
+    "en": [
+     "Treats a contact who is simply friendly as the Champion, without any further verification.",
+     "Confirms supportive intent but does not verify actual internal action.",
+     "Confirms influence and access to information and asks for concrete internal action.",
+     "Jointly executes objection-handling and internal rollout plans with the Champion.",
+     "Enables a cross-departmental network of advocates to drive change on their own."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 호의적인 담당자에게 내부 회의에서 우리 제안을 직접 설명해 달라고 요청하고 실제로 이행하는지 확인함",
+    "en": "e.g., Asked a friendly contact to personally present our proposal in an internal meeting, and confirmed whether they actually did it"
+   }
+  },
+  {
+   "id": "Q09",
+   "group": "Buying Center·신뢰",
+   "sub": {
+    "ko": "신뢰 기반 협업",
+    "en": "Trust-Based Collaboration"
+   },
+   "q": {
+    "ko": "약속·정보·이해관계 충돌을 투명하게 관리하며 고객과 공동 작업을 진행했다.",
+    "en": "Managed commitments, information, and conflicts of interest transparently while working jointly with the customer."
+   },
+   "levels": {
+    "ko": [
+     "고객과의 접촉이 주문·견적 등 거래 처리와 요청 응대 위주이며, 그 이상의 협업은 거의 이루어지지 않는다.",
+     "관계는 원만하지만 공동 작업과 상호 책임이 약하다.",
+     "약속을 이행하고 데이터 리뷰·워크숍을 공동 운영한다.",
+     "민감한 이견과 리스크를 조기에 공개하고 공동 해결한다.",
+     "고객이 전략 파트너로 인정하며 장기 의제와 기회를 먼저 공유한다."
+    ],
+    "en": [
+     "Contact with the customer is mostly about processing orders and handling requests, with little collaboration beyond that.",
+     "The relationship is cordial, but joint work and mutual accountability are weak.",
+     "Follows through on commitments and jointly runs data reviews or workshops.",
+     "Surfaces sensitive disagreements and risks early and resolves them jointly.",
+     "Is recognized by the customer as a strategic partner who shares long-term agenda and opportunities first."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객과 함께 데이터 리뷰 워크숍을 공동으로 운영하고, 합의된 역할을 양측이 각각 이행함",
+    "en": "e.g., Co-ran a joint data-review workshop with the customer, with both sides following through on their agreed roles"
+   }
+  },
+  {
+   "id": "Q10",
+   "group": "고객·기회 전략",
+   "sub": {
+    "ko": "고객 성장 설계",
+    "en": "Account Growth Design"
+   },
+   "q": {
+    "ko": "핵심 고객의 사업 방향·화이트스페이스·관계 공백을 바탕으로 성장 로드맵을 운영했다.",
+    "en": "Ran a growth roadmap for key accounts based on their business direction, white space, and relationship gaps."
+   },
+   "levels": {
+    "ko": [
+     "지금 진행 중인 거래와 눈앞의 요청을 처리하는 데 집중하며, 고객의 중장기 성장 가능성은 거의 들여다보지 않는다.",
+     "성장 아이디어는 있으나 근거와 실행계획이 없다.",
+     "고객 분석을 바탕으로 우선 성장기회와 활동계획을 수립한다.",
+     "복수 사업부·지역의 성장 시나리오와 자원 배분을 운영한다.",
+     "고객의 중장기 전략과 공동 성장 포트폴리오를 설계한다."
+    ],
+    "en": [
+     "Focuses on managing the current deal and immediate requests, rarely looking into the account's mid- to long-term growth potential.",
+     "Has growth ideas but no supporting evidence or execution plan.",
+     "Builds a prioritized growth-opportunity and activity plan based on account analysis.",
+     "Runs growth scenarios and resource allocation across multiple business units or regions.",
+     "Co-designs the customer's mid-to-long-term strategy and a joint growth portfolio."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객의 내년 사업계획 자료를 바탕으로 백서를 검토해 2개의 신규 기회 영역을 제안함",
+    "en": "e.g., Reviewed the customer's next-year business plan and proposed two new growth-opportunity areas based on it"
+   }
+  },
+  {
+   "id": "Q11",
+   "group": "고객·기회 전략",
+   "sub": {
+    "ko": "기회 진단",
+    "en": "Opportunity Diagnosis"
+   },
+   "q": {
+    "ko": "기회의 문제·가치·Buying Center·경쟁·의사결정 과정·리스크를 근거로 승리 가능성을 진단했다.",
+    "en": "Assessed win probability based on the opportunity's problem, value, Buying Center, competition, decision process, and risk."
+   },
+   "levels": {
+    "ko": [
+     "기회 금액과 예상 마감일 정도만 확인하며, 그 외 고객 상황이나 경쟁 구도는 거의 파악하지 않는다.",
+     "주요 정보는 있으나 검증되지 않은 낙관적 가정이 많다.",
+     "필수 기회정보와 증거를 점검하고 위험을 명시한다.",
+     "승리·실패 가설을 검증해 자원과 전략을 조정한다.",
+     "고객·경쟁·내부 역량 변화를 조기에 감지하여 기회 구조를 재설계한다."
+    ],
+    "en": [
+     "Judges an opportunity mainly by deal size and expected close date, with little grasp of the customer's situation or the competitive landscape.",
+     "Has key information but relies heavily on unverified, optimistic assumptions.",
+     "Checks required opportunity information and evidence and explicitly states the risks.",
+     "Tests win/loss hypotheses to adjust resources and strategy.",
+     "Detects early shifts in the customer, competition, and internal capability to redesign the opportunity structure."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 경쟁사 제안 현황과 고객 내부 의사결정 절차를 확인해 승산 리스크 요인을 구체적으로 정리함",
+    "en": "e.g., Checked the competitor's proposal status and the customer's internal decision process to spell out specific win-risk factors"
+   }
+  },
+  {
+   "id": "Q12",
+   "group": "고객·기회 전략",
+   "sub": {
+    "ko": "Next Best Action",
+    "en": "Next Best Action"
+   },
+   "q": {
+    "ko": "각 기회에서 고객의 의사결정 진전을 만드는 다음 행동을 담당자·기한·증거와 함께 관리했다.",
+    "en": "Managed, for each opportunity, the next action that advances the customer's decision, together with an owner, deadline, and evidence."
+   },
+   "levels": {
+    "ko": [
+     "기회별 다음 행동이 '연락해 보기' 수준으로 막연하거나, 아예 정해져 있지 않다.",
+     "활동은 정하지만 고객 진전과 완료 기준이 모호하다.",
+     "담당자·기한·고객 진전 기준이 있는 다음 행동을 관리한다.",
+     "상호 실행계획으로 고객과 양측의 행동·의존성을 공유한다.",
+     "의사결정 병목을 예측하여 복수 경로의 행동을 선제적으로 운영한다."
+    ],
+    "en": [
+     "The next action for an opportunity is as vague as “follow up,” or there isn't one at all.",
+     "Defines activities but the criteria for customer progress and completion remain vague.",
+     "Manages a next action with a clear owner, deadline, and customer-progress criterion.",
+     "Shares a mutual action plan showing both sides' actions and dependencies.",
+     "Anticipates decision-making bottlenecks and proactively runs actions along multiple paths."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: ‘다음 주 화요일까지 재무팀 미팅을 잡아 ROI 자료를 공유한다’처럼 담당자·기한이 명확한 다음 행동을 CRM에 기록함",
+    "en": "e.g., Logged a next action with a clear owner and deadline in CRM, such as “set up a finance-team meeting by next Tuesday to share the ROI data”"
+   }
+  },
+  {
+   "id": "Q13",
+   "group": "파이프라인·실행",
+   "sub": {
+    "ko": "단계 기준 준수",
+    "en": "Stage-Criteria Discipline"
+   },
+   "q": {
+    "ko": "CRM 단계는 활동 완료가 아니라 고객의 확인 가능한 구매 행동을 근거로 변경했다.",
+    "en": "Changed CRM stages based on confirmable customer buying behavior, not completed activity."
+   },
+   "levels": {
+    "ko": [
+     "고객의 실제 반응보다는 본인의 느낌이나 그동안의 영업활동량을 근거로 CRM 단계를 올린다.",
+     "단계 기준은 알지만 증거 없이 예외 처리한다.",
+     "고객 행동 증거가 있을 때만 단계를 변경한다.",
+     "리더 리뷰에서 단계 증거와 이탈 사유를 일관되게 검증한다.",
+     "단계 전환 데이터를 분석해 프로세스와 예측 기준을 지속 개선한다."
+    ],
+    "en": [
+     "Advances the CRM stage based on gut feeling or sales activity volume rather than the customer's actual response.",
+     "Knows the stage criteria but makes exceptions without evidence.",
+     "Changes stage only when there is evidence of customer behavior.",
+     "Consistently verifies stage evidence and reasons for slippage in leader reviews.",
+     "Analyzes stage-transition data to continuously improve process and forecasting criteria."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객이 예산 승인 메일을 보낸 것을 확인한 뒤에만 CRM 단계를 ‘협상’ 단계로 변경함",
+    "en": "e.g., Moved the CRM stage to “Negotiation” only after confirming the customer had sent a budget-approval email"
+   }
+  },
+  {
+   "id": "Q14",
+   "group": "파이프라인·실행",
+   "sub": {
+    "ko": "파이프라인 건강성",
+    "en": "Pipeline Health"
+   },
+   "q": {
+    "ko": "Coverage·Conversion·Velocity·Aging을 정기적으로 점검하고 부족한 지표에 행동을 집중했다.",
+    "en": "Regularly reviewed Coverage, Conversion, Velocity, and Aging and focused action on the weakest indicator."
+   },
+   "levels": {
+    "ko": [
+     "파이프라인에서 전체 금액 합계 정도만 확인하며, 전환율이나 체류 기간 같은 세부 지표는 거의 들여다보지 않는다.",
+     "일부 지표를 보지만 행동 조정으로 연결되지 않는다.",
+     "핵심 지표를 주기적으로 점검하고 보완 행동을 실행한다.",
+     "세그먼트·단계별 병목을 분석해 자원과 Cadence를 조정한다.",
+     "선행지표로 미래 위험을 예측하고 조직 차원의 개입을 설계한다."
+    ],
+    "en": [
+     "Checks only the total pipeline amount, rarely looking at detailed indicators like conversion rate or time in stage.",
+     "Looks at some indicators but this does not translate into adjusted action.",
+     "Reviews key indicators regularly and takes corrective action.",
+     "Analyzes bottlenecks by segment and stage to adjust resources and cadence.",
+     "Uses leading indicators to anticipate future risk and designs organization-level interventions."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 이번 분기 Conversion율이 낮은 단계를 확인하고 해당 단계에 영업활동을 집중 배치함",
+    "en": "e.g., Identified the stage with the lowest conversion rate this quarter and concentrated sales activity there"
+   }
+  },
+  {
+   "id": "Q15",
+   "group": "파이프라인·실행",
+   "sub": {
+    "ko": "예측 신뢰성",
+    "en": "Forecast Reliability"
+   },
+   "q": {
+    "ko": "Commit·Best Case의 근거, 위험, 다음 고객 행동을 명확히 구분하여 Forecast를 관리했다.",
+    "en": "Managed the forecast by clearly separating the evidence, risk, and next customer action behind Commit and Best Case calls."
+   },
+   "levels": {
+    "ko": [
+     "고객 근거보다는 본인의 기대나 상사의 요구 수준에 맞춰 예측 수치를 제시한다.",
+     "확률을 사용하지만 근거와 위험이 불명확하다.",
+     "고객 증거와 리스크를 근거로 예측 범주를 구분한다.",
+     "예측 오차 원인을 분석하고 기회별 보정 행동을 실행한다.",
+     "반복되는 편향을 데이터로 교정하여 팀의 예측 품질을 높인다."
+    ],
+    "en": [
+     "Sets the forecast number to match personal hope or management pressure rather than customer evidence.",
+     "Uses probability categories but the evidence and risk behind them are unclear.",
+     "Separates forecast categories based on customer evidence and risk.",
+     "Analyzes causes of forecast error and executes corrective action per opportunity.",
+     "Uses data to correct recurring bias and raises the team's forecast quality."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: Commit으로 분류한 기회에 대해 고객의 서명 예정일과 근거 자료를 함께 기록함",
+    "en": "e.g., For an opportunity classified as Commit, logged the customer's expected signing date along with the supporting evidence"
+   }
+  },
+  {
+   "id": "Q16",
+   "group": "협상·의사결정 촉진",
+   "sub": {
+    "ko": "이의·반대 처리",
+    "en": "Objection Handling"
+   },
+   "q": {
+    "ko": "고객의 이의를 사실·우려·이해관계로 구분하고 원인을 확인한 뒤 대응했다.",
+    "en": "Separated the customer's objections into facts, concerns, and interests, confirmed the root cause, and then responded."
+   },
+   "levels": {
+    "ko": [
+     "고객이 이의를 제기하면 원인을 묻기보다 곧바로 반박하거나 가격 할인부터 제안한다.",
+     "표면적 이의에 준비된 답변을 제공한다.",
+     "원인을 질문하고 확인한 뒤 근거와 선택지를 제시한다.",
+     "부서별 상충 이해를 조정하여 해결 조건을 공동 설계한다.",
+     "이의를 새로운 가치·리스크 논의로 전환하여 의사결정을 진전시킨다."
+    ],
+    "en": [
+     "When the customer raises an objection, responds by immediately rebutting it or offering a discount rather than asking what's behind it.",
+     "Gives a prepared answer to the surface-level objection.",
+     "Asks about and confirms the root cause, then offers evidence and options.",
+     "Co-designs resolution terms by reconciling conflicting interests across departments.",
+     "Reframes the objection into a new conversation about value or risk that advances the decision."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 고객이 ‘너무 비싸다’고 하자 바로 할인하지 않고 ‘어느 부분과 비교해 그렇게 느끼시나요’라고 원인을 확인함",
+    "en": "e.g., When the customer said “it's too expensive,” didn't discount immediately but asked, “Compared to what, specifically?” to find the root cause"
+   }
+  },
+  {
+   "id": "Q17",
+   "group": "협상·의사결정 촉진",
+   "sub": {
+    "ko": "가치 방어 협상",
+    "en": "Value-Defending Negotiation"
+   },
+   "q": {
+    "ko": "가격 양보 전 교환 조건과 고객 가치를 명확히 하여 상호 이익을 설계했다.",
+    "en": "Designed mutual gain by clarifying trade-off terms and customer value before any price concession."
+   },
+   "levels": {
+    "ko": [
+     "고객이 가격 인하를 요청하면 별다른 교환 조건 없이 바로 할인해 준다.",
+     "양보 조건을 생각하지만 일관된 원칙이 없다.",
+     "Give–Get 원칙과 승인 기준에 따라 교환한다.",
+     "다수 쟁점을 묶어 가치·조건·리스크의 패키지를 설계한다.",
+     "고객의 총가치와 장기 관계를 확대하는 창의적 합의를 만든다."
+    ],
+    "en": [
+     "Discounts immediately whenever the customer asks, without seeking anything in exchange.",
+     "Considers conditions for concessions but applies no consistent principle.",
+     "Trades according to a Give–Get principle and approval criteria.",
+     "Bundles multiple issues into a package of value, terms, and risk.",
+     "Creates a creative agreement that expands the customer's total value and the long-term relationship."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 가격 인하 요청에 ‘계약 기간을 2년으로 늘려주시면’이라는 교환 조건을 먼저 제시함",
+    "en": "e.g., In response to a price-cut request, first offered a trade such as “if you extend the contract to two years”"
+   }
+  },
+  {
+   "id": "Q18",
+   "group": "협상·의사결정 촉진",
+   "sub": {
+    "ko": "합의 실행",
+    "en": "Agreement Execution"
+   },
+   "q": {
+    "ko": "의사결정 기준·승인 절차·계약 후 실행조건을 고객과 확인하여 지연을 줄였다.",
+    "en": "Confirmed decision criteria, approval process, and post-contract execution conditions with the customer to reduce delays."
+   },
+   "levels": {
+    "ko": [
+     "고객의 구두 동의만 확인한 뒤, 이후 승인 절차나 일정은 별도로 챙기지 않고 계약서가 오기를 기다린다.",
+     "승인 절차를 일부 알지만 일정과 책임이 불명확하다.",
+     "의사결정 기준·고객사 승인 담당자·기한·법무/조달 절차를 확인한다.",
+     "상호 실행계획으로 병목과 우회 경로를 사전 관리한다.",
+     "합의 이후 가치 실현·확장까지 고객과 공동 거버넌스를 운영한다."
+    ],
+    "en": [
+     "Confirms only the customer's verbal agreement, then waits for the contract without tracking the approval process or timeline.",
+     "Is aware of some of the approval process, but timing and ownership remain unclear.",
+     "Confirms decision criteria, the customer-side approver, deadlines, and legal/procurement steps.",
+     "Proactively manages bottlenecks and workarounds through a mutual action plan.",
+     "Runs joint governance with the customer, from agreement through value realization and expansion."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 구두 동의 직후 고객사 법무 검토 소요 기간과 담당자를 확인해 지연 가능 구간을 미리 점검함",
+    "en": "e.g., Right after verbal agreement, checked the customer's legal-review turnaround time and the responsible contact to flag possible delays in advance"
+   }
+  },
+  {
+   "id": "Q19",
+   "group": "자기관리·디지털 실행",
+   "sub": {
+    "ko": "우선순위·시간",
+    "en": "Priority & Time Management"
+   },
+   "q": {
+    "ko": "기회 가치와 고객 진전 가능성을 기준으로 주간 시간을 배분하고 저가치 활동을 줄였다.",
+    "en": "Allocated weekly time based on opportunity value and likelihood of customer progress, cutting low-value activity."
+   },
+   "levels": {
+    "ko": [
+     "그날그날의 긴급한 요청과 평소 습관에 따라 시간을 쓰며, 기회의 가치를 기준으로 한 우선순위는 거의 고려하지 않는다.",
+     "계획은 하지만 우선순위 기준이 약하고 자주 무너진다.",
+     "주간 우선순위와 시간 블록을 운영하고 회고한다.",
+     "성과 데이터를 바탕으로 활동 포트폴리오를 재배분한다.",
+     "개인 실행 패턴을 최적화하고 팀의 생산성 방식으로 확산한다."
+    ],
+    "en": [
+     "Spends time reacting to the day's urgent requests and habits, rarely weighing priorities by opportunity value.",
+     "Plans, but the prioritization criteria are weak and often break down.",
+     "Runs and reviews a weekly priority list and time blocks.",
+     "Reallocates the activity portfolio based on performance data.",
+     "Optimizes personal execution patterns and spreads them as a team productivity practice."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 이번 주 상위 3개 기회에 화~목요일 오전을 우선 배정하고, 낮은 가치 요청은 금요일로 미룸",
+    "en": "e.g., Blocked Tuesday-to-Thursday mornings for this week's top 3 opportunities and pushed lower-value requests to Friday"
+   }
+  },
+  {
+   "id": "Q20",
+   "group": "자기관리·디지털 실행",
+   "sub": {
+    "ko": "CRM·AI 활용",
+    "en": "CRM & AI Usage"
+   },
+   "q": {
+    "ko": "CRM과 AI를 이용해 기록·분석·후속조치를 표준화하되 사실과 가정을 검증했다.",
+    "en": "Used CRM and AI to standardize logging, analysis, and follow-up, while still verifying facts against assumptions."
+   },
+   "levels": {
+    "ko": [
+     "CRM이나 AI 도구 사용을 자주 빠뜨리거나, 사용하더라도 단순한 기록 입력 수준에 그친다.",
+     "개별 기능은 사용하지만 업무 흐름이 연결되지 않는다.",
+     "핵심 정보·후속조치·자료 준비를 표준화한다.",
+     "데이터 품질을 점검하며 자동화와 분석을 영업 판단에 활용한다.",
+     "안전·품질 기준을 지키며 재사용 가능한 팀 워크플로를 설계한다."
+    ],
+    "en": [
+     "Often skips using CRM or AI tools, or uses them only for basic record-keeping.",
+     "Uses individual features but the workflow is not connected end to end.",
+     "Standardizes key information, follow-up, and material preparation.",
+     "Checks data quality while using automation and analysis to inform sales judgment.",
+     "Designs a reusable team workflow while upholding safety and quality standards."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: AI 요약 기능으로 미팅 노트를 정리한 뒤, 사실과 다른 부분을 본인이 직접 확인해 수정함",
+    "en": "e.g., Used an AI summary feature to organize meeting notes, then personally checked and corrected any inaccuracies"
+   }
+  },
+  {
+   "id": "Q21",
+   "group": "자기관리·디지털 실행",
+   "sub": {
+    "ko": "학습·개선",
+    "en": "Learning & Improvement"
+   },
+   "q": {
+    "ko": "수주·실패·고객 피드백을 정기적으로 회고하고 한 가지 행동 실험으로 전환했다.",
+    "en": "Regularly reviewed deals won, deals lost, and customer feedback and converted the lessons into one behavioral experiment."
+   },
+   "levels": {
+    "ko": [
+     "수주나 실패의 결과를 구체적으로 돌아보기보다, 본인의 개인적인 느낌이나 감각으로만 해석하고 넘어간다.",
+     "회고는 하지만 다음 행동과 측정 기준이 없다.",
+     "원인과 교훈을 기록하고 다음 기회에서 행동 실험을 한다.",
+     "실험 결과를 비교해 개인 영업방식을 체계적으로 수정한다.",
+     "검증된 학습을 플레이북·코칭 사례로 확산해 조직 역량을 높인다."
+    ],
+    "en": [
+     "Interprets wins and losses mostly through personal gut feeling rather than reviewing them concretely.",
+     "Reviews outcomes but with no next action or success metric.",
+     "Records causes and lessons and runs a behavioral experiment on the next opportunity.",
+     "Compares experiment results to systematically revise personal sales approach.",
+     "Spreads validated learning through playbooks and coaching cases to raise organizational capability."
+    ]
+   },
+   "evidenceExample": {
+    "ko": "예: 놓친 기회를 복기해 ‘가격 협상 타이밍이 늦었다’는 원인을 찾고, 다음 기회에서 더 일찍 조건을 논의하는 실험을 함",
+    "en": "e.g., Reviewed a lost deal, identified “negotiated pricing too late” as the cause, and tried discussing terms earlier in the next opportunity"
+   }
+  }
+ ],
+ "content": [
+  {
+   "group": "고객 통찰·대화",
+   "def": {
+    "ko": "고객의 발언과 사업 맥락을 질문·경청·관점 전환으로 구조화하는 역량입니다.",
+    "en": "The ability to structure the customer's statements and business context through questioning, listening, and reframing."
+   },
+   "strength": {
+    "ko": "높은 수준에서는 고객이 스스로 문제의 원인과 변화 필요성을 명료화하도록 대화를 이끕니다. 발견 내용이 CRM과 후속 제안에 연결되는 점이 강점입니다.",
+    "en": "At a high level, this person leads conversations so the customer clarifies, on their own, the root cause of the problem and the need for change. A strength is that discoveries flow through into the CRM and follow-up proposals."
+   },
+   "develop": {
+    "ko": "낮은 수준에서는 제품 설명이나 준비된 질문에 머물 가능성이 있습니다. 고객 문제의 영향·우선순위·부서별 차이를 확인하는 행동의 반복성을 높일 필요가 있습니다.",
+    "en": "At a low level, this person may stay at product explanation or prepared questions. They need to more consistently confirm the impact, priority, and cross-departmental differences in the customer's problem."
+   },
+   "evidence": {
+    "ko": "발견 질문 기록, 고객 발언 요약, 다부서 인터뷰, Why Change/Why Now 합의",
+    "en": "Discovery-question logs, summaries of customer statements, cross-departmental interviews, agreement on Why Change / Why Now"
+   },
+   "p30": {
+    "ko": "다음 주요 기회 3건에서 현상–원인–영향–우선순위 질문을 사용하고 고객 표현을 CRM에 기록합니다.",
+    "en": "In the next 3 key opportunities, use situation–cause–impact–priority questions and log the customer's own wording in the CRM."
+   },
+   "p60": {
+    "ko": "기록된 질문과 답변을 검토하여 반복되는 누락 영역을 찾고, 고객과 문제정의 확인 미팅을 진행합니다.",
+    "en": "Review logged questions and answers to find recurring gaps, and hold a problem-definition confirmation meeting with the customer."
+   },
+   "p90": {
+    "ko": "고객이 합의한 문제정의가 가치제안과 의사결정 진전으로 이어졌는지 검증하고 질문 플레이북을 보완합니다.",
+    "en": "Verify whether the problem definition agreed with the customer led to value-proposition and decision-making progress, and refine the question playbook."
+   },
+   "leaderQ": {
+    "ko": "최근 고객 대화에서 처음 알게 된 사실은 무엇이며, 그 사실이 다음 행동을 어떻게 바꾸었습니까?",
+    "en": "What did you learn for the first time in a recent customer conversation, and how did it change your next action?"
+   },
+   "leaderFb": {
+    "ko": "설명 방식보다 고객이 어떤 결론에 도달했는지를 중심으로 피드백하고, 통화·미팅 기록에서 좋은 질문과 놓친 질문을 구체적으로 짚습니다.",
+    "en": "Give feedback centered on what conclusion the customer reached, not how the explanation was delivered, and point to specific good and missed questions from call or meeting records."
+   }
+  },
+  {
+   "group": "가치 제안·비즈니스 케이스",
+   "def": {
+    "ko": "고객 문제를 차별적 해결방안과 경제적 효과로 연결하여 투자 논리를 만드는 역량입니다.",
+    "en": "The ability to build an investment case by connecting the customer's problem to a differentiated solution and its economic impact."
+   },
+   "strength": {
+    "ko": "높은 수준에서는 고객 데이터로 TCO·ROI·미변화 비용을 검증하고 이해관계자별 가치 언어로 전환합니다. 가격 논의를 총가치 논의로 바꾸는 힘이 강점입니다.",
+    "en": "At a high level, this person validates TCO, ROI, and the cost of inaction with customer data and translates it into value language for each stakeholder. A strength is the ability to turn a price discussion into a total-value discussion."
+   },
+   "develop": {
+    "ko": "낮은 수준에서는 제품 장점이나 일반 사례는 제시하지만 고객 고유의 결과와 재무 근거가 약할 수 있습니다. 가정과 사실을 분리하고 고객과 수치를 공동 검증해야 합니다.",
+    "en": "At a low level, this person may present product benefits or generic case studies, but the customer-specific outcome and financial grounding can be weak. Assumptions and facts need to be separated and figures jointly validated with the customer."
+   },
+   "evidence": {
+    "ko": "검증된 가치가설, 고객 데이터 사용률, ROI/TCO 문서, 고객사 재무·운영 담당자 승인",
+    "en": "Validated value hypothesis, rate of customer-data use, ROI/TCO documentation, sign-off from the customer's finance or operations contact"
+   },
+   "p30": {
+    "ko": "주요 기회 2건에 문제–해결–결과 가치가설을 작성하고 사실·가정·미확인 정보를 구분합니다.",
+    "en": "Write a problem–solution–outcome value hypothesis for 2 key opportunities and separate facts, assumptions, and unconfirmed information."
+   },
+   "p60": {
+    "ko": "고객 데이터로 최소 한 개의 경제적 효과를 산출하고 고객사 재무 또는 운영 담당자에게 가정을 검증받습니다.",
+    "en": "Calculate at least one economic impact using customer data and have the assumptions validated by the customer's finance or operations contact."
+   },
+   "p90": {
+    "ko": "제안 결과와 실제 가치 실현 데이터를 비교하여 재사용 가능한 비즈니스 케이스 템플릿을 만듭니다.",
+    "en": "Compare proposed outcomes against actual value-realization data to build a reusable business-case template."
+   },
+   "leaderQ": {
+    "ko": "고객이 이 제안에 투자해야 하는 이유를 고객의 숫자 세 개로 설명할 수 있습니까?",
+    "en": "Can you explain, using three of the customer's own numbers, why they should invest in this proposal?"
+   },
+   "leaderFb": {
+    "ko": "기능 설명을 줄이고 고객 결과와 검증 가능한 근거를 강화하도록 피드백합니다. 계산값보다 가정의 출처와 고객 동의 여부를 먼저 확인합니다.",
+    "en": "Give feedback that reduces feature explanation and strengthens customer outcomes and verifiable evidence. Check the source of each assumption and whether the customer agreed to it before checking the calculation itself."
+   }
+  },
+  {
+   "group": "Buying Center·신뢰",
+   "def": {
+    "ko": "구매 의사결정에 관여하는 공식·비공식 이해관계자를 파악하고 신뢰와 내부 지지를 형성하는 역량입니다.",
+    "en": "The ability to identify the formal and informal stakeholders involved in the buying decision and build trust and internal support."
+   },
+   "strength": {
+    "ko": "높은 수준에서는 관계 공백과 반대 요인을 조기에 발견하고 검증된 Champion 네트워크를 통해 고객 내부 합의를 촉진합니다.",
+    "en": "At a high level, this person detects relationship gaps and sources of resistance early and drives internal consensus through a verified Champion network."
+   },
+   "develop": {
+    "ko": "낮은 수준에서는 우호적인 단일 접촉자에게 의존하거나 Champion을 호감도로 판단할 가능성이 있습니다. 역할·영향력·관심·내부 행동을 증거로 검증해야 합니다.",
+    "en": "At a low level, this person may depend on a single friendly contact or judge a Champion by likeability alone. Role, influence, interest, and internal action need to be verified with evidence."
+   },
+   "evidence": {
+    "ko": "역할별 접점 수, 관계 공백, Champion의 실제 내부 행동, 반대자 대응",
+    "en": "Number of touchpoints by role, relationship gaps, the Champion's actual internal actions, handling of blockers"
+   },
+   "p30": {
+    "ko": "주요 기회마다 의사결정자·사용자·영향자·반대자·조달을 매핑하고 미접촉 역할을 표시합니다.",
+    "en": "Map decision-makers, users, influencers, blockers, and procurement for every key opportunity and flag roles with no contact yet."
+   },
+   "p60": {
+    "ko": "Champion에게 내부 회의 주선·정보 확인·자료 공유 중 한 가지 구체적 행동을 요청하여 영향력을 검증합니다.",
+    "en": "Ask the Champion for one concrete action — arranging an internal meeting, confirming information, or sharing materials — to verify their influence."
+   },
+   "p90": {
+    "ko": "다부서 옹호자 네트워크와 반대자 대응 시나리오를 운영하고 관계 변화가 Win Rate에 미치는 영향을 검토합니다.",
+    "en": "Run a cross-departmental advocate network and blocker-response scenarios, and review how the change in relationships affected win rate."
+   },
+   "leaderQ": {
+    "ko": "우리가 Champion이라고 부르는 사람이 실제로 감수한 내부 위험과 취한 행동은 무엇입니까?",
+    "en": "What internal risk did the person we're calling a Champion actually take, and what action did they take?"
+   },
+   "leaderFb": {
+    "ko": "접촉 횟수보다 관계의 질과 의사결정 영향력을 피드백합니다. 단일 접촉자 의존을 비난하지 말고 새로운 접점을 만드는 구체적 지원을 제공합니다.",
+    "en": "Give feedback on the quality of the relationship and its decision-making influence, not the number of contacts. Don't criticize reliance on a single contact — instead, give concrete support for building new touchpoints."
+   }
+  },
+  {
+   "group": "고객·기회 전략",
+   "def": {
+    "ko": "고객의 성장 가능성과 개별 기회의 승리 조건을 분석하여 자원과 다음 행동을 선택하는 역량입니다.",
+    "en": "The ability to analyze an account's growth potential and an individual opportunity's win conditions to choose resources and next actions."
+   },
+   "strength": {
+    "ko": "높은 수준에서는 고객 성장 로드맵, 승리·실패 가설, 고객 진전을 만드는 Next Best Action이 일관되게 연결됩니다.",
+    "en": "At a high level, this person consistently connects the account growth roadmap, win/loss hypotheses, and a Next Best Action that moves the customer forward."
+   },
+   "develop": {
+    "ko": "낮은 수준에서는 기회 금액과 예상일 중심으로 판단하거나 활동량을 고객 진전으로 오인할 수 있습니다. 검증되지 않은 가정과 구조적 리스크를 명시해야 합니다.",
+    "en": "At a low level, this person may judge by deal size and expected close date, or mistake activity volume for customer progress. Unverified assumptions and structural risks need to be made explicit."
+   },
+   "evidence": {
+    "ko": "핵심고객 계획 최신성, 기회 진단 완성도, 고객 행동 기반 다음 단계, 전략기회 전환",
+    "en": "How current the key-account plan is, completeness of opportunity diagnosis, next steps based on customer behavior, conversion of strategic opportunities"
+   },
+   "p30": {
+    "ko": "상위 고객 3개의 사업방향·화이트스페이스·관계 공백을 정리하고 가장 중요한 가정 하나를 검증합니다.",
+    "en": "Organize the business direction, white space, and relationship gaps for the top 3 accounts and verify the single most important assumption."
+   },
+   "p60": {
+    "ko": "주요 기회에서 승리·실패 가설을 리뷰하고 고객 진전 기준이 있는 Next Best Action을 실행합니다.",
+    "en": "Review win/loss hypotheses on key opportunities and execute a Next Best Action with a clear customer-progress criterion."
+   },
+   "p90": {
+    "ko": "가설 적중률과 기회 전환 데이터를 검토하여 자원 배분 및 고객 성장 로드맵을 수정합니다.",
+    "en": "Review hypothesis accuracy and opportunity-conversion data to revise resource allocation and the account growth roadmap."
+   },
+   "leaderQ": {
+    "ko": "이 기회가 실패한다면 가장 가능성 높은 이유는 무엇이며, 지금 확인할 증거는 무엇입니까?",
+    "en": "If this opportunity were to fail, what's the most likely reason, and what evidence can we check right now?"
+   },
+   "leaderFb": {
+    "ko": "낙관성 자체를 지적하기보다 가정과 증거를 분리하도록 코칭합니다. 리더는 자원·접점·내부 전문가 지원으로 전략 실행의 장애물을 제거합니다.",
+    "en": "Coach toward separating assumption from evidence rather than criticizing optimism itself. As leader, remove obstacles to strategy execution through resources, access, and internal expert support."
+   }
+  },
+  {
+   "group": "파이프라인·실행",
+   "def": {
+    "ko": "CRM 단계 기준, 파이프라인 건강성, Forecast를 고객 행동 증거로 운영하는 역량입니다.",
+    "en": "The ability to run CRM stage criteria, pipeline health, and the forecast on evidence of customer behavior."
+   },
+   "strength": {
+    "ko": "높은 수준에서는 Coverage·Conversion·Velocity·Aging을 함께 보고 미래 위험을 예측하며 Forecast 편향을 지속적으로 교정합니다.",
+    "en": "At a high level, this person looks at Coverage, Conversion, Velocity, and Aging together, anticipates future risk, and continually corrects forecast bias."
+   },
+   "develop": {
+    "ko": "낮은 수준에서는 총 파이프라인 금액이나 주관적 확률에 의존할 수 있습니다. 단계 이동의 고객 증거와 예측 오차 원인을 관리해야 합니다.",
+    "en": "At a low level, this person may rely on total pipeline value or subjective probability. Customer evidence behind stage moves and the causes of forecast error need to be managed."
+   },
+   "evidence": {
+    "ko": "단계 증거 충족률, Aging, 전환율, Forecast 정확도, CRM 완성률",
+    "en": "Rate of stage-evidence fulfillment, Aging, conversion rate, forecast accuracy, CRM completeness"
+   },
+   "p30": {
+    "ko": "활성기회를 단계 기준과 고객 행동 증거로 재검토하고 오래 머문 기회의 원인을 분류합니다.",
+    "en": "Re-review active opportunities against stage criteria and customer-behavior evidence, and classify the reasons behind opportunities that have stalled."
+   },
+   "p60": {
+    "ko": "주간 Cadence에서 Coverage·Conversion·Velocity·Aging 중 병목 하나를 선택해 행동을 집중합니다.",
+    "en": "In the weekly cadence, pick one bottleneck among Coverage, Conversion, Velocity, or Aging and focus action on it."
+   },
+   "p90": {
+    "ko": "Forecast 오차와 단계 이탈 데이터를 분석하여 개인 보정 규칙과 파이프라인 생성 계획을 확립합니다.",
+    "en": "Analyze forecast error and stage-slippage data to establish personal correction rules and a pipeline-generation plan."
+   },
+   "leaderQ": {
+    "ko": "이번 Forecast에서 사실, 가정, 희망을 각각 무엇으로 구분할 수 있습니까?",
+    "en": "In this forecast, what can you point to as fact, as assumption, and as hope, respectively?"
+   },
+   "leaderFb": {
+    "ko": "금액을 압박하기보다 단계 증거와 고객의 다음 행동을 질문합니다. 반복 오차는 태도 문제가 아니라 판단 기준과 프로세스의 개선 과제로 다룹니다.",
+    "en": "Ask about stage evidence and the customer's next action rather than pressuring the number. Treat recurring errors as a judgment-criteria and process issue to improve, not an attitude problem."
+   }
+  },
+  {
+   "group": "협상·의사결정 촉진",
+   "def": {
+    "ko": "이의 원인을 파악하고 가치를 방어하며 고객의 승인·계약·실행 과정을 진전시키는 역량입니다.",
+    "en": "The ability to identify the cause of objections, defend value, and advance the customer's approval, contracting, and execution process."
+   },
+   "strength": {
+    "ko": "높은 수준에서는 Give–Get 원칙과 다수 쟁점 패키지를 활용하여 가격뿐 아니라 가치·조건·리스크를 함께 협상합니다.",
+    "en": "At a high level, this person uses a Give–Get principle and multi-issue packages to negotiate value, terms, and risk together, not price alone."
+   },
+   "develop": {
+    "ko": "낮은 수준에서는 고객의 이의를 즉시 반박하거나 조건 없는 할인으로 대응할 가능성이 있습니다. 표면적 요구 뒤의 우려와 승인 병목을 확인해야 합니다.",
+    "en": "At a low level, this person may rebut objections immediately or respond with unconditional discounts. The concern and approval bottleneck behind the surface request need to be identified."
+   },
+   "evidence": {
+    "ko": "할인율, 예외 승인, 이의 원인 기록, 상호 실행계획, Win Rate",
+    "en": "Discount rate, exception approvals, records of objection causes, mutual action plans, win rate"
+   },
+   "p30": {
+    "ko": "진행 중인 협상의 요구사항을 사실·우려·이해관계로 분류하고 각 양보의 교환조건을 준비합니다.",
+    "en": "Classify the demands in an ongoing negotiation into facts, concerns, and interests, and prepare a trade-off condition for each concession."
+   },
+   "p60": {
+    "ko": "가격·범위·일정·리스크를 묶은 복수 패키지를 제시하고 고객의 의사결정 기준을 확인합니다.",
+    "en": "Present multiple packages bundling price, scope, schedule, and risk, and confirm the customer's decision criteria."
+   },
+   "p90": {
+    "ko": "협상 결과와 할인·수익성·실행 품질을 검토하여 반복 가능한 Give–Get 기준을 정교화합니다.",
+    "en": "Review negotiation outcomes against discount rate, profitability, and execution quality to refine a repeatable Give–Get standard."
+   },
+   "leaderQ": {
+    "ko": "고객이 가격을 말할 때 실제로 해결하려는 위험이나 내부 제약은 무엇입니까?",
+    "en": "When the customer talks about price, what risk or internal constraint are they really trying to solve?"
+   },
+   "leaderFb": {
+    "ko": "할인 자체보다 가치 방어 논리와 교환조건의 준비 수준을 피드백합니다. 중요한 협상 전에는 역할연습을 하고, 종료 후에는 결과가 아니라 의사결정 과정을 복기합니다.",
+    "en": "Give feedback on the logic of value defense and the readiness of trade-off terms, not on the discount itself. Role-play before an important negotiation, and after it debrief the decision process, not just the outcome."
+   }
+  },
+  {
+   "group": "자기관리·디지털 실행",
+   "def": {
+    "ko": "우선순위, CRM·AI 활용, 학습 루틴을 통해 영업 실행의 반복성과 생산성을 높이는 역량입니다.",
+    "en": "The ability to raise the consistency and productivity of sales execution through prioritization, CRM/AI use, and a learning routine."
+   },
+   "strength": {
+    "ko": "높은 수준에서는 데이터를 바탕으로 시간을 재배분하고 검증된 디지털 워크플로와 학습을 팀에 확산합니다.",
+    "en": "At a high level, this person reallocates time based on data and spreads a validated digital workflow and learning to the team."
+   },
+   "develop": {
+    "ko": "낮은 수준에서는 긴급 요청과 반복업무에 시간이 소진되거나 CRM·AI가 단순 기록 도구에 머물 수 있습니다. 핵심 고객 행동과 연결된 주간 실행 리듬이 필요합니다.",
+    "en": "At a low level, time may be consumed by urgent requests and repetitive tasks, and CRM/AI may remain a simple record-keeping tool. A weekly execution rhythm tied to key customer behaviors is needed."
+   },
+   "evidence": {
+    "ko": "주간 핵심행동 실행률, 후속조치 기한 준수, CRM 품질, 회고·실험 기록",
+    "en": "Weekly execution rate on key actions, adherence to follow-up deadlines, CRM quality, records of review and experimentation"
+   },
+   "p30": {
+    "ko": "주간 핵심 기회와 행동을 3개로 제한하고 시간 블록·후속조치 기한을 CRM에 설정합니다.",
+    "en": "Limit weekly key opportunities and actions to 3, and set time blocks and follow-up deadlines in the CRM."
+   },
+   "p60": {
+    "ko": "반복업무 한 가지를 표준화·자동화하고 승리·실패 사례에서 행동 실험 하나를 운영합니다.",
+    "en": "Standardize or automate one repetitive task and run one behavioral experiment drawn from a win or loss case."
+   },
+   "p90": {
+    "ko": "시간배분과 KPI 변화의 관계를 검토하고 효과적인 워크플로와 학습 사례를 팀 플레이북으로 정리합니다.",
+    "en": "Review the relationship between time allocation and KPI change, and compile effective workflows and learning cases into a team playbook."
+   },
+   "leaderQ": {
+    "ko": "지난 4주간 가장 많은 시간을 사용했지만 고객 진전을 만들지 못한 활동은 무엇입니까?",
+    "en": "Over the last 4 weeks, what activity took the most time without producing customer progress?"
+   },
+   "leaderFb": {
+    "ko": "도구 사용량보다 데이터 품질과 고객 진전 효과를 피드백합니다. 리더가 우선순위 충돌을 제거하고 실험할 시간과 안전한 학습 환경을 제공합니다.",
+    "en": "Give feedback on data quality and effect on customer progress, not tool-usage volume. As leader, remove conflicting priorities and provide time and a safe environment to experiment."
+   }
+  }
+ ],
+ "bands": [
+  {
+   "label": "Role Model",
+   "cond": "4.50~5.00",
+   "respondent": {
+    "ko": "현재 이 역량은 반복성과 성과 증거가 모두 높은 수준입니다. 강점을 유지하면서 다른 기회와 동료에게 재현 가능한 방식으로 전환하는 것이 다음 과제입니다.",
+    "en": "This competency currently shows both high consistency and strong performance evidence. The next task is to keep this strength while turning it into something reproducible for other opportunities and colleagues."
+   },
+   "leader": {
+    "ko": "직접 지시보다 고난도 과제, 강점 전수, 플레이북화 기회를 제공합니다. 강점의 과잉사용이나 상황 부적합 여부도 함께 관찰합니다.",
+    "en": "Offer harder challenges, opportunities to pass the strength on, and playbook opportunities rather than direct instruction. Also watch for overuse of the strength or situations where it doesn't fit."
+   },
+   "intervention": {
+    "ko": "유지·확산",
+    "en": "Sustain & spread"
+   },
+   "forbidden": {
+    "ko": "완벽하다, 부족함이 없다",
+    "en": "“perfect,” “nothing to improve”"
+   },
+   "color": "#2F855A"
+  },
+  {
+   "label": "Strength",
+   "cond": "3.80~4.49",
+   "respondent": {
+    "ko": "안정적인 강점으로 활용되고 있습니다. 특정 상황이나 이해관계자에서도 같은 품질이 재현되는지 확인하면 한 단계 더 발전할 수 있습니다.",
+    "en": "This is being used as a stable strength. Checking whether the same quality is reproduced in different situations or with different stakeholders can take it a step further."
+   },
+   "leader": {
+    "ko": "성과에 기여하는 구체 행동을 인정하고 더 복잡한 상황에서 적용 범위를 넓히도록 코칭합니다.",
+    "en": "Recognize the specific behaviors that contribute to results and coach toward applying them in more complex situations."
+   },
+   "intervention": {
+    "ko": "강화·정교화",
+    "en": "Reinforce & refine"
+   },
+   "forbidden": {
+    "ko": "타고난 강점이다",
+    "en": "“a natural-born strength”"
+   },
+   "color": "#2E8B8B"
+  },
+  {
+   "label": "Stable",
+   "cond": "3.00~3.79",
+   "respondent": {
+    "ko": "기본 행동은 수행되고 있으나 상황에 따라 일관성이나 데이터 성과가 달라질 수 있습니다. 한 가지 핵심 행동을 반복하여 안정성을 높일 필요가 있습니다.",
+    "en": "Basic behavior is being performed, but consistency and data performance may vary by situation. Repeating one key behavior would help build more stability."
+   },
+   "leader": {
+    "ko": "넓은 교육보다 실제 기회 한 건을 선정해 관찰–피드백–재실행의 짧은 주기를 운영합니다.",
+    "en": "Rather than broad training, pick one real opportunity and run a short observe–feedback–re-execute cycle."
+   },
+   "intervention": {
+    "ko": "반복·현장적용",
+    "en": "Repeat & apply in the field"
+   },
+   "forbidden": {
+    "ko": "평균적이다, 문제없다",
+    "en": "“average,” “no issue”"
+   },
+   "color": "#D9A441"
+  },
+  {
+   "label": "Development Needed",
+   "cond": "2.20~2.99",
+   "respondent": {
+    "ko": "현재 결과는 이 역량이 성과를 제한하는 요인일 가능성을 보여줍니다. 모든 것을 동시에 바꾸기보다 가장 낮은 행동과 연결 KPI 한 개를 우선 개선하십시오.",
+    "en": "Current results suggest this competency may be limiting performance. Rather than changing everything at once, prioritize the lowest-scoring behavior and the one KPI it connects to."
+   },
+   "leader": {
+    "ko": "명확한 기대행동, 예시, 동행 관찰, 주간 피드백을 제공합니다. 개인 의지로만 돌리지 말고 도구·프로세스·관계 접근의 장애물을 함께 제거합니다.",
+    "en": "Provide clear expected behaviors, examples, joint-call observation, and weekly feedback. Don't attribute it to personal will alone — jointly remove obstacles in tools, process, or relationship approach."
+   },
+   "intervention": {
+    "ko": "구조화 코칭",
+    "en": "Structured coaching"
+   },
+   "forbidden": {
+    "ko": "역량이 없다, 태도가 나쁘다",
+    "en": "“lacks the ability,” “has a bad attitude”"
+   },
+   "color": "#E07A3F"
+  },
+  {
+   "label": "Priority Improvement",
+   "cond": "1.00~2.19",
+   "respondent": {
+    "ko": "즉각적인 지원과 기본 행동 재설계가 필요한 영역입니다. 점수만으로 원인을 단정하지 말고 경험·기회·지원·프로세스 조건을 먼저 확인해야 합니다.",
+    "en": "This area needs immediate support and a redesign of basic behavior. Don't assume the cause from the score alone — first check conditions of experience, opportunity, support, and process."
+   },
+   "leader": {
+    "ko": "초기에는 리더 동행과 구체적 모델링을 강화하고 작은 성공기준을 설정합니다. 평가보다 안전한 연습과 빠른 피드백을 우선합니다.",
+    "en": "In the early stage, strengthen joint-call presence and concrete modeling, and set small success criteria. Prioritize safe practice and fast feedback over evaluation."
+   },
+   "intervention": {
+    "ko": "집중 개입",
+    "en": "Focused intervention"
+   },
+   "forbidden": {
+    "ko": "부적합하다, 실패형이다",
+    "en": "“not suited for this,” “a failure type”"
+   },
+   "color": "#C94C4C"
+  }
+ ],
+ "cutoffs": {
+  "roleModel": 4.5,
+  "strength": 3.8,
+  "stable": 3,
+  "develop": 2.2
+ },
+ "rules": [
+  {
+   "id": "R-00",
+   "priority": 1,
+   "cond": "설문 완료율 \u003c 100%",
+   "pattern": {
+    "ko": "미완료",
+    "en": "Incomplete"
+   },
+   "feature": {
+    "ko": "현재 결과는 일부 응답에 기반하므로 전체 역량 특성을 대표하지 않습니다.",
+    "en": "The current result is based on partial responses and does not represent the full competency profile."
+   },
+   "strength": "출력 보류",
+   "develop": "출력 보류",
+   "leader": "누락 문항의 응답을 우선 요청합니다.",
+   "action": "종합점수·순위·개발계획 생성 금지"
+  },
+  {
+   "id": "R-03",
+   "priority": 4,
+   "cond": "종합 ≥4.20 AND 최저 역량 ≥3.80",
+   "pattern": {
+    "ko": "균형 고성과",
+    "en": "Balanced High Performer"
+   },
+   "feature": {
+    "ko": "전 영역에서 높은 수준이 비교적 균형 있게 나타납니다.",
+    "en": "High performance appears relatively evenly across all areas."
+   },
+   "strength": "상위 2개 역량을 성과 재현의 핵심 자산으로 제시",
+   "develop": "낮은 역량 대신 적용 범위·난도·확산 과제 제시",
+   "leader": "도전과제·멘토링·플레이북 확산 중심",
+   "action": "결함형 언어 사용 금지"
+  },
+  {
+   "id": "R-04",
+   "priority": 5,
+   "cond": "종합 ≥3.80 AND 영역 범위 ≥1.00",
+   "pattern": {
+    "ko": "선택적 강점",
+    "en": "Selective Strength"
+   },
+   "feature": {
+    "ko": "분명한 강점과 상대적 취약영역이 함께 존재하는 전문화된 프로파일입니다.",
+    "en": "A specialized profile combining clear strengths with relatively weaker areas."
+   },
+   "strength": "상위 2개를 성과 레버리지로 제시",
+   "develop": "최하위가 핵심 영업과정을 제한하는지 확인",
+   "leader": "강점을 활용하여 취약영역을 보완하는 브리지 코칭",
+   "action": "강점→리스크→개발 순서"
+  },
+  {
+   "id": "R-05",
+   "priority": 6,
+   "cond": "종합 3.00~3.79 AND 범위 \u003c1.00",
+   "pattern": {
+    "ko": "안정·정체 가능",
+    "en": "Stable, Possibly Plateaued"
+   },
+   "feature": {
+    "ko": "기본 역량은 비교적 안정적이나 뚜렷한 차별적 강점이 아직 데이터로 확인되지 않을 수 있습니다.",
+    "en": "Basic competencies are relatively stable, but a clearly differentiating strength may not yet be confirmed by the data."
+   },
+   "strength": "상대적으로 높은 행동의 반복성 인정",
+   "develop": "사업 중요도가 높은 하위 2개를 선택",
+   "leader": "실제 기회 기반 짧은 실험과 주간 피드백",
+   "action": "교육과제 1개, 현장과제 1개"
+  },
+  {
+   "id": "R-06",
+   "priority": 7,
+   "cond": "종합 3.00~3.79 AND 범위 ≥1.00",
+   "pattern": {
+    "ko": "불균형 성장",
+    "en": "Uneven Growth"
+   },
+   "feature": {
+    "ko": "일부 역량은 안정적이지만 특정 병목이 전체 영업성과의 재현성을 제한할 가능성이 있습니다.",
+    "en": "Some competencies are stable, but a specific bottleneck may be limiting the reproducibility of overall sales performance."
+   },
+   "strength": "상위 역량을 개발의 자원으로 활용",
+   "develop": "개발우선도 상위 2개를 병목 후보로 제시",
+   "leader": "병목과 연결된 실제 기회에 집중 개입",
+   "action": "동시에 3개 이상 개발 금지"
+  },
+  {
+   "id": "R-07",
+   "priority": 8,
+   "cond": "종합 \u003c3.00",
+   "pattern": {
+    "ko": "집중 개발",
+    "en": "Focused Development"
+   },
+   "feature": {
+    "ko": "복수 역량에서 기본 행동과 관찰 증거의 보강이 필요합니다. 경험·기회·지원·프로세스 조건을 확인해야 합니다.",
+    "en": "Multiple competencies need reinforcement of basic behavior and observational evidence. Conditions of experience, opportunity, support, and process should be checked."
+   },
+   "strength": "작더라도 반복되는 긍정 행동을 먼저 제시",
+   "develop": "개발우선도 1·2위에 제한",
+   "leader": "모델링–연습–동행–피드백 Cadence 운영",
+   "action": "비난·낙인 금지"
+  },
+  {
+   "id": "R-08",
+   "priority": 9,
+   "cond": "행동 평균 ≥4.30 AND 증거기록률 \u003c50%",
+   "pattern": {
+    "ko": "과도한 긍정 가능성",
+    "en": "Possible Overly Positive Rating"
+   },
+   "feature": {
+    "ko": "높은 관찰 점수에 비해 구체적 근거가 충분히 기록되지 않았습니다. 실제 사례 확인 전 잠정 결과로 해석합니다.",
+    "en": "Compared to the high observed scores, specific supporting evidence was not sufficiently recorded. Treat this as a provisional result pending real-case verification."
+   },
+   "strength": "검증된 강점만 표시",
+   "develop": "고득점 문항의 사례 보완",
+   "leader": "구체적 상황–행동–결과 질문 사용",
+   "action": "응답 신뢰도 주의 배지"
+  },
+  {
+   "id": "R-09",
+   "priority": 10,
+   "cond": "21개 응답의 표준편차 \u003c0.25",
+   "pattern": {
+    "ko": "Straight-line 가능성",
+    "en": "Possible Straight-Lining"
+   },
+   "feature": {
+    "ko": "응답 변별이 매우 낮아 실제 강약이 충분히 반영되지 않았을 가능성이 있습니다.",
+    "en": "Very low variance in responses suggests actual strengths and weaknesses may not be sufficiently reflected."
+   },
+   "strength": "출력하되 잠정 표시",
+   "develop": "재관찰 또는 검증 인터뷰 권고",
+   "leader": "문항별 실제 사례 질문",
+   "action": "확정적 순위 금지"
+  },
+  {
+   "id": "R-10",
+   "priority": 11,
+   "cond": "그 외",
+   "pattern": {
+    "ko": "일반 혼합형",
+    "en": "General Mixed Profile"
+   },
+   "feature": {
+    "ko": "점수, 사업 중요도를 함께 보아 균형 있는 특성을 설명합니다.",
+    "en": "Describes a balanced profile by looking at scores together with business importance."
+   },
+   "strength": "상위 2개 역량",
+   "develop": "개발우선도 상위 2개",
+   "leader": "월 2회 딜·파이프라인 코칭",
+   "action": "표준 모듈 조합"
+  }
+ ],
+ "groupLabels": {
+  "고객 통찰·대화": {
+   "ko": "고객 통찰·대화",
+   "en": "Customer Insight & Dialogue"
+  },
+  "가치 제안·비즈니스 케이스": {
+   "ko": "가치 제안·비즈니스 케이스",
+   "en": "Value Proposition & Business Case"
+  },
+  "Buying Center·신뢰": {
+   "ko": "Buying Center·신뢰",
+   "en": "Buying Center & Trust"
+  },
+  "고객·기회 전략": {
+   "ko": "고객·기회 전략",
+   "en": "Account & Opportunity Strategy"
+  },
+  "파이프라인·실행": {
+   "ko": "파이프라인·실행",
+   "en": "Pipeline & Execution"
+  },
+  "협상·의사결정 촉진": {
+   "ko": "협상·의사결정 촉진",
+   "en": "Negotiation & Decision Facilitation"
+  },
+  "자기관리·디지털 실행": {
+   "ko": "자기관리·디지털 실행",
+   "en": "Self-Management & Digital Execution"
+  }
+ }
+}</script>
+<script>
+(function () {
+  "use strict";
+
+  var RAW = JSON.parse(document.getElementById("tool-data").textContent);
+
+  var LANG = "ko"; // 'ko' | 'en' — in-memory only, no persistence
+
+  function L(field) {
+    if (field && typeof field === "object" && ("ko" in field || "en" in field)) {
+      return field[LANG] != null ? field[LANG] : field.ko;
+    }
+    return field;
+  }
+
+  var STRINGS = {
+    intakeTitle: { ko: "관찰 대상 기본 정보", en: "Observation Subject Information" },
+    intakeDesc: { ko: "진단을 시작하기 전에 관찰 대상 영업사원의 기본 정보를 입력하십시오. 여기서 입력한 정보는 결과 보고서 상단과 PDF 출력물에 함께 표시됩니다.", en: "Before starting the diagnostic, please enter basic information about the salesperson being observed. This information will appear at the top of the result report and in the PDF export." },
+    noticeTitle: { ko: "진단 도구 사용 시 유의사항", en: "Notes on Using This Diagnostic Tool" },
+    noticeLi1: { ko: "이 진단은 사람에 대한 평가·판단의 절대적 기준이 아니며, 영업활동 코칭·소통을 위한 참고 자료로만 활용하십시오.", en: "This diagnostic is not an absolute standard for judging or evaluating a person \u2014 use it only as a reference for sales coaching and communication." },
+    noticeLi2: { ko: "각 문항에 응답할 때는 \"바람직하다고 생각되는 모습\"이 아니라, 최근 90일 동안 실제로 관찰·확인된 내용을 그대로 선택해 주십시오.", en: "When answering each item, select what you actually observed and confirmed over the last 90 days \u2014 not what seems \u201cdesirable.\u201d" },
+    labelName: { ko: "영업사원 이름", en: "Salesperson Name" },
+    placeholderName: { ko: "예: 홍길동", en: "e.g., John Smith" },
+    labelTeam: { ko: "소속·팀", en: "Team / Department" },
+    placeholderTeam: { ko: "예: 영업1팀", en: "e.g., Sales Team 1" },
+    labelTitle: { ko: "직급·직책", en: "Title / Position" },
+    placeholderTitle: { ko: "예: 대리", en: "e.g., Account Manager" },
+    labelObserver: { ko: "관찰자(리더) 이름", en: "Observer (Leader) Name" },
+    placeholderObserver: { ko: "예: 김리더", en: "e.g., Jane Lee" },
+    labelDate: { ko: "진단일", en: "Diagnostic Date" },
+    labelPeriodStart: { ko: "관찰기간 시작일", en: "Observation Period Start" },
+    labelPeriodEnd: { ko: "관찰기간 종료일", en: "Observation Period End" },
+    labelNote: { ko: "비고 (선택)", en: "Notes (optional)" },
+    placeholderNote: { ko: "예: 담당 고객사, 특이사항 등", en: "e.g., accounts covered, notable context" },
+    btnStart: { ko: "진단 시작 →", en: "Start Diagnostic \u2192" },
+    errNameRequired: { ko: "영업사원 이름을 입력해 주세요.", en: "Please enter the salesperson's name." },
+
+    surveyH1: { ko: "영업사원 영업활동 성향 진단 — 리더 관찰", en: "Sales Activity Profile Diagnostic \u2014 Leader Observation" },
+    surveyLede: { ko: "최근 90일 동안 리더가 직접 관찰한 이 영업사원의 실제 행동을 기준으로 21개 문항에 응답합니다. 각 문항마다 Level 1~5로 구체화된 행동 기준 중 실제 관찰과 가장 가까운 수준을 선택하십시오. \"바람직하다고 생각되는 모습\"이 아니라, 실제로 관찰·확인된 구체적 행동을 그대로 선택해 주십시오. 이 결과는 영업활동 코칭·소통 참고용이며, 사람에 대한 절대적 평가 기준이 아닙니다. 응답을 마치면 코칭 목적의 리더용 분석 보고서를 확인할 수 있습니다.", en: "Over the last 90 days, answer 21 items based on this salesperson's actual behavior as directly observed by you, the leader. For each item, choose the Level 1\u20135 description that most closely matches what you actually observed. Choose what was actually observed and confirmed \u2014 not what seems \u201cdesirable.\u201d This result is for sales coaching and communication purposes only, and is not an absolute standard for judging the person. Once you finish answering, you can view a leader-focused coaching analysis report." },
+    editInfo: { ko: "정보 수정", en: "Edit Info" },
+    partEyebrow: { ko: "21문항 · 행동 관찰", en: "21 Items \u00b7 Behavioral Observation" },
+    partTitle: { ko: "행동 관찰 — 최근 90일 실제 행동 기준", en: "Behavioral Observation \u2014 Based on Actual Behavior Over the Last 90 Days" },
+    partDesc: { ko: "각 문항에서 이 영업사원의 실제 행동과 가장 가까운 Level을 선택하십시오. Level 4 이상을 선택한 경우, 가능하면 구체적 관찰 사례를 함께 기록해 두면 코칭 대화와 보고서 해석의 신뢰도가 높아집니다.", en: "For each item, select the Level that most closely matches this salesperson's actual behavior. For Level 4 or higher, recording a specific observed example where possible will increase the reliability of the coaching conversation and report interpretation." },
+    itemsSuffix: { ko: "문항", en: " items" },
+    businessImportance: { ko: "사업 중요도", en: "Business importance" },
+    evidenceLabel: { ko: "관찰 근거·사례 (선택, Level 4 이상은 기록 권장)", en: "Observed evidence / example (optional; recommended for Level 4+)" },
+    evidencePlaceholder: { ko: "예: 9월 3주 A사 동행 미팅에서 현상-원인-영향을 질문으로 확인하는 것을 관찰함", en: "e.g., Observed in week 3 of September during a joint call with Account A: confirmed situation-cause-impact through questioning" },
+    qhint: { ko: "높은 수준을 선택한 문항입니다 — 구체적 관찰 근거를 기록하면 결과의 신뢰도가 높아집니다.", en: "You selected a high level for this item \u2014 recording a concrete observed example will increase the reliability of the result." },
+    btnViewResult: { ko: "결과 보기 →", en: "View Result \u2192" },
+    toastIncompletePrefix: { ko: "모든 문항을 완성해 주세요 (", en: "Please complete all items (" },
+    toastIncompleteSuffix: { ko: "개 문항 남음)", en: " remaining)" },
+
+    btnBack: { ko: "← 관찰 문항으로 돌아가기", en: "\u2190 Back to Observation Items" },
+    btnRestart: { ko: "다시 진단하기", en: "Restart Diagnostic" },
+    btnPdf: { ko: "PDF로 저장", en: "Save as PDF" },
+    btnCopy: { ko: "결과 복사", en: "Copy Result" },
+    linkNewProfile: { ko: "다른 영업사원 진단하기 (정보 다시 입력)", en: "Diagnose Another Salesperson (Re-enter Info)" },
+    footerNote: { ko: "영업활동 성향 진단 (리더 관찰용) · 코칭·교육 우선순위 판단용이며 인사평가 단독 근거로 사용하지 않습니다", en: "Sales Activity Profile Diagnostic (Leader Observation) \u00b7 For coaching and training priority decisions only \u2014 not to be used as the sole basis for a personnel evaluation." },
+    confirmReset: { ko: "현재 응답 내용은 저장되지 않고 초기화됩니다. 새 영업사원 정보를 입력하시겠습니까?", en: "Your current responses will not be saved and will be reset. Enter information for a new salesperson?" },
+    toastCopied: { ko: "결과가 복사되었습니다", en: "Result copied." },
+    toastCopyFailed: { ko: "복사에 실패했습니다", en: "Copy failed." },
+
+    reportEyebrow: { ko: "리더 관찰 진단 보고서", en: "Leader Observation Diagnostic Report" },
+    reportH1: { ko: "영업사원 영업활동 성향 진단 결과 — 리더 관찰 보고서", en: "Sales Activity Profile Diagnostic Result \u2014 Leader Observation Report" },
+    reportLedePrefix: { ko: "분석 기준: 최근 90일 리더 관찰 21문항(Level 1~5 행동기준) · 작성일 ", en: "Basis: 21 leader-observed items over the last 90 days (Level 1\u20135 behavioral criteria) \u00b7 Prepared on " },
+    labelSubject: { ko: "대상", en: "Subject" },
+    labelObserverShort: { ko: "관찰자", en: "Observer" },
+    labelPeriod: { ko: "관찰기간", en: "Observation Period" },
+    labelDiagDate: { ko: "진단일", en: "Diagnostic Date" },
+    labelNotes: { ko: "비고 —", en: "Notes \u2014" },
+    statusIncomplete: { ko: "응답 미완료", en: "Incomplete" },
+    statusReady: { ko: "보고서 생성 가능", en: "Report Available" },
+    statusLimitedSuffix: { ko: " — 관찰 문항을 모두 완료해야 결과가 생성됩니다.", en: " \u2014 All observation items must be completed to generate the result." },
+    statOverallScore: { ko: "종합 관찰점수", en: "Overall Observation Score" },
+    statOutOf5: { ko: "5.00점 만점", en: "out of 5.00" },
+    statOverallBand: { ko: "전체 결과 밴드", en: "Overall Result Band" },
+    statCompletion: { ko: "응답 완료율", en: "Response Completion" },
+    statOutOf21: { ko: "21문항 기준", en: "out of 21 items" },
+    statEvidenceRate: { ko: "관찰근거 기록률", en: "Evidence Recording Rate" },
+    keyFinding: { ko: "핵심 판단", en: "Key Finding" },
+    profileTypePrefix: { ko: "프로파일 유형: ", en: "Profile Type: " },
+
+    h2ExecSummary: { ko: "1. Executive Summary", en: "1. Executive Summary" },
+    execSummarySub: { ko: "리더 관찰 기준 종합 판단과 핵심 수치 요약", en: "Overall assessment and key figures based on leader observation" },
+    h2Overview: { ko: "2. 진단 개요와 해석 기준", en: "2. Diagnostic Overview and Interpretation Criteria" },
+    overviewIntro: { ko: "본 진단은 최근 90일 동안 리더가 관찰한 영업 행동 21개 문항을 7개 역량으로 묶어 분석합니다. 각 문항은 Level 1~5로 구체화된 행동 기준 중 실제 관찰과 가장 가까운 수준을 선택하는 방식이며, 추상적인 동의 정도가 아니라 관찰된 구체적 행동에 근거합니다. 역량별 관찰점수는 문항 평균, 종합 관찰점수는 7개 역량 관찰점수의 평균입니다. 코칭우선도는 (5－관찰점수)×사업 중요도로 계산되어, 점수가 낮으면서 사업 영향이 큰 역량을 우선합니다. 이번 버전은 행동 관찰에 집중하며, 객관 KPI 데이터 결합은 별도 진단 도구로 개발할 예정입니다.", en: "This diagnostic analyzes 21 sales-behavior items observed by the leader over the last 90 days, grouped into 7 competencies. Each item is answered by choosing the Level 1\u20135 description that most closely matches what was actually observed, based on observed concrete behavior rather than a degree of abstract agreement. The observation score for each competency is the average of its items, and the overall observation score is the average across the 7 competencies. Coaching priority is calculated as (5 \u2212 observation score) \u00d7 business importance, prioritizing competencies that are both lower-scoring and higher-impact. This version focuses on behavioral observation; combining it with objective KPI data is planned as a separate diagnostic tool." },
+    h2ByCompetency: { ko: "3. 역량별 결과", en: "3. Results by Competency" },
+    h2Strengths: { ko: "4. 핵심 강점과 코칭 활용 방향", en: "4. Key Strengths and How to Use Them in Coaching" },
+    h2Develop: { ko: "5. 핵심 개발 과제 (코칭 우선순위)", en: "5. Key Development Priorities (Coaching Priority)" },
+    h2Plan: { ko: "6. 30·60·90일 코칭 실행계획", en: "6. 30-60-90 Day Coaching Action Plan" },
+    h2LeaderGuide: { ko: "7. 리더 코칭 가이드", en: "7. Leader Coaching Guide" },
+    h2Questions: { ko: "8. 코칭 대화용 추가 질문", en: "8. Additional Coaching Conversation Questions" },
+    h2Recommendation: { ko: "9. 종합 권고", en: "9. Overall Recommendation" },
+    h2Appendix: { ko: "부록. 점수 해석과 활용상 주의", en: "Appendix. Score Interpretation and Usage Cautions" },
+
+    thCompetency: { ko: "역량", en: "Competency" },
+    thObsScore: { ko: "관찰점수", en: "Observation Score" },
+    thPriority: { ko: "코칭우선도", en: "Coaching Priority" },
+    thBand: { ko: "밴드", en: "Band" },
+    thScoreRange: { ko: "점수 구간", en: "Score Range" },
+    thMeaning: { ko: "의미", en: "Meaning" },
+    thCoachingFocus: { ko: "코칭 초점", en: "Coaching Focus" },
+    thKeyQuestion: { ko: "핵심 질문", en: "Key Question" },
+    thEvidence: { ko: "관찰할 증거", en: "Evidence to Observe" },
+    thFeedback: { ko: "피드백 방식", en: "Feedback Approach" },
+
+    unratedBand: { ko: "미판정", en: "Not available" },
+    coachingFocusBehaviors: { ko: "코칭 초점 행동", en: "Coaching Focus Behaviors" },
+
+    noteBoxP1: { ko: "이 진단은 자기평가가 아니라 리더 1인의 관찰에 기반합니다. 관대화·중심화 경향과 같은 관찰자 편향을 고려하여 해석하십시오.", en: "This diagnostic is based on a single leader's observation, not self-assessment. Interpret it with awareness of observer biases such as leniency and central tendency." },
+    noteBoxP2: { ko: "이 결과는 최근 90일의 관찰과 초기 운영 절단점에 기초한 개발용 진단입니다. 개인의 고정적 성향이나 인사평가 결과로 해석해서는 안 되며, 실제 사례·CRM 원자료·시장 및 고객 난이도·역할 조건을 함께 검토해야 합니다. 정식 활용 전에는 충분한 표본을 통해 문항 신뢰도, 준거타당도, 역할·산업별 공정성을 검증하는 것이 필요합니다.", en: "This result is a developmental diagnostic based on 90 days of observation and preliminary operating cutoffs. It should not be interpreted as a fixed personal trait or a personnel-evaluation outcome, and should be reviewed together with real case examples, raw CRM data, and market/account difficulty and role conditions. Before formal use, item reliability, criterion validity, and fairness across roles and industries should be verified with a sufficient sample." },
+
+    leaderGuideIntro: { ko: "리더는 점수를 설명하는 데 머물기보다 실제 기회 한 건을 중심으로 질문–관찰–피드백–재실행의 짧은 주기를 운영해야 합니다. 동시에 3개 이상의 개발과제를 부여하지 않고, 우선순위 상위 영역을 하나의 딜 리뷰 안에서 연결하는 것이 바람직합니다. 피드백은 포괄적 평가보다 관찰 가능한 행동에 연결해야 합니다.", en: "Rather than stopping at explaining the score, the leader should run a short question\u2013observe\u2013feedback\u2013re-execute cycle centered on one real opportunity. Avoid assigning 3 or more development tasks at once, and it's best to connect the top-priority areas within a single deal review. Feedback should be tied to observable behavior rather than a blanket evaluation." },
+    overallBandNotePrefix: { ko: "전체 밴드(", en: "Leader intervention guidance for the overall band (" },
+    overallBandNoteMid: { ko: ") 기준 리더 개입 방향 — ", en: ") \u2014 " },
+    avoidPhrasePrefix: { ko: " 이 구간에서는 \u201c", en: " In this range, avoid language such as \u201c" },
+    avoidPhraseSuffix: { ko: "\u201d과 같은 표현을 피하십시오.", en: "\u201d" },
+
+    coachingPerspective: { ko: "코칭 관점 —", en: "Coaching perspective \u2014" },
+    evidenceExamplePrefix: { ko: " 관찰 근거 예시: ", en: " Observed evidence example: " },
+    evidenceExamplesSuffix: { ko: " 등을 코칭 대화에서 구체적으로 확인하고, 다른 기회·동료에게 재현 가능한 방식으로 전환하도록 지원하십시오.", en: " Confirm examples like these concretely in coaching conversations, and support turning them into a repeatable approach for other opportunities and colleagues." },
+
+    copyReportTitle: { ko: "[영업활동 성향 진단 — 리더 관찰 결과]", en: "[Sales Activity Profile Diagnostic \u2014 Leader Observation Result]" },
+    copySubject: { ko: "대상: ", en: "Subject: " },
+    copyObserver: { ko: "관찰자: ", en: "Observer: " },
+    copyPeriod: { ko: "관찰기간: ", en: "Observation period: " },
+    copyDate: { ko: "진단일: ", en: "Diagnostic date: " },
+    copyOverall: { ko: "종합 관찰점수: ", en: "Overall observation score: " },
+    copyCompletion: { ko: "응답 완료율: ", en: "Response completion: " },
+    copyEvidenceRate: { ko: " · 관찰근거 기록률: ", en: " \u00b7 Evidence recording rate: " },
+    copyByCompetency: { ko: "[역량별 결과]", en: "[Results by Competency]" },
+    copyScoreLabel: { ko: " | 관찰점수 ", en: " | Observation score " },
+    copyPriorityLabel: { ko: " | 우선도 ", en: " | Priority " },
+    copyPriorityHeader: { ko: "[코칭 우선순위]", en: "[Coaching Priority]" },
+    copyPriorityRank: { ko: "순위: ", en: " priority: " },
+    copyPriorityOf: { ko: " (우선도 ", en: " (priority " }
+  };
+
+  function t(key) { return STRINGS[key] ? STRINGS[key][LANG] : key; }
+
+  var GROUPS = RAW.groupOrder;
+  var QUESTIONS = RAW.questions;
+  var CONTENT = {};
+  RAW.content.forEach(function (c) { CONTENT[c.group] = c; });
+  var BANDS = RAW.bands;
+  var CUTOFFS = RAW.cutoffs;
+  var RULES = {};
+  RAW.rules.forEach(function (r) { RULES[r.id] = r; });
+  var GROUP_LABELS = RAW.groupLabels || {};
+
+  var IMPORTANCE = {
+    "고객 통찰·대화": 5,
+    "가치 제안·비즈니스 케이스": 5,
+    "Buying Center·신뢰": 4,
+    "고객·기회 전략": 5,
+    "파이프라인·실행": 5,
+    "협상·의사결정 촉진": 4,
+    "자기관리·디지털 실행": 4
+  };
+
+  var QN = QUESTIONS.length;
+  var TOTAL = QN;
+
+  var answers = new Array(QN).fill(null);
+  var evidence = new Array(QN).fill("");
+
+  var questionsEl = document.getElementById("questions");
+  var surveyView = document.getElementById("surveyView");
+  var resultView = document.getElementById("resultView");
+  var resultBodyEl = document.getElementById("resultBody");
+  var bottomBar = document.getElementById("bottomBar");
+  var bbProgressEl = document.getElementById("bbProgress");
+  var bbTrackFillEl = document.getElementById("bbTrackFill");
+  var toastEl = document.getElementById("toast");
+  var langSwitchEl = document.getElementById("langSwitch");
+
+  var infoView = document.getElementById("infoView");
+  var wrapEl = document.getElementById("wrap");
+  var infoNameInput = document.getElementById("infoName");
+  var infoTeamInput = document.getElementById("infoTeam");
+  var infoTitleInput = document.getElementById("infoTitle");
+  var infoObserverInput = document.getElementById("infoObserver");
+  var infoDateInput = document.getElementById("infoDate");
+  var infoPeriodStartInput = document.getElementById("infoPeriodStart");
+  var infoPeriodEndInput = document.getElementById("infoPeriodEnd");
+  var infoNoteInput = document.getElementById("infoNote");
+  var infoErrorEl = document.getElementById("infoError");
+  var infoSubmitBtn = document.getElementById("infoSubmitBtn");
+  var profileStripSurveyEl = document.getElementById("profileStripSurvey");
+  var newProfileBtn = document.getElementById("newProfileBtn");
+  var pdfBtn = document.getElementById("pdfBtn");
+
+  var profile = null; // { name, team, title, observer, date, periodStart, periodEnd, note }
+
+  /* ============================================================
+     LANGUAGE SWITCH
+  ============================================================ */
+  function applyStaticI18n() {
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (STRINGS[key]) el.textContent = STRINGS[key][LANG];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (STRINGS[key]) el.placeholder = STRINGS[key][LANG];
+    });
+    document.documentElement.lang = (LANG === "en" ? "en" : "ko");
+  }
+
+  function updateLangButtons() {
+    langSwitchEl.querySelectorAll(".lang-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-lang") === LANG);
+    });
+  }
+
+  function setLang(lang) {
+    if (lang !== "ko" && lang !== "en") return;
+    if (lang === LANG) return;
+    LANG = lang;
+    updateLangButtons();
+    applyStaticI18n();
+    if (infoErrorEl && !infoErrorEl.hidden) infoErrorEl.textContent = t("errNameRequired");
+    if (surveyInitDone) {
+      var savedEvidence = evidence.slice();
+      buildQuestions();
+      questionsEl.querySelectorAll(".qevidence textarea").forEach(function (ta) {
+        var idx = parseInt(ta.getAttribute("data-idx"), 10);
+        ta.value = savedEvidence[idx] || "";
+      });
+      if (profile) renderProfileStrips();
+      render();
+    }
+  }
+
+  langSwitchEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".lang-btn");
+    if (!btn) return;
+    setLang(btn.getAttribute("data-lang"));
+  });
+
+  function fmtDateKo(iso) {
+    if (!iso) return "";
+    var parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    if (LANG === "en") return parts[0] + "-" + parts[1] + "-" + parts[2];
+    return parts[0] + "년 " + parseInt(parts[1], 10) + "월 " + parseInt(parts[2], 10) + "일";
+  }
+
+  function profileSummaryHtml() {
+    if (!profile) return "";
+    var bits = [];
+    bits.push("<span><b>" + t("labelSubject") + "</b>: " + escapeHtml(profile.name) + (profile.team ? " (" + escapeHtml(profile.team) + (profile.title ? " · " + escapeHtml(profile.title) : "") + ")" : (profile.title ? " (" + escapeHtml(profile.title) + ")" : "")) + "</span>");
+    if (profile.observer) bits.push("<span><b>" + t("labelObserverShort") + "</b>: " + escapeHtml(profile.observer) + "</span>");
+    if (profile.periodStart || profile.periodEnd) {
+      bits.push("<span><b>" + t("labelPeriod") + "</b>: " + escapeHtml(fmtDateKo(profile.periodStart) || "—") + " ~ " + escapeHtml(fmtDateKo(profile.periodEnd) || "—") + "</span>");
+    }
+    bits.push("<span><b>" + t("labelDiagDate") + "</b>: " + escapeHtml(fmtDateKo(profile.date)) + "</span>");
+    return bits.join("");
+  }
+
+  function renderProfileStrips() {
+    var html = profileSummaryHtml();
+    if (!html) return;
+    profileStripSurveyEl.innerHTML = html + '<button type="button" class="edit-link" id="editProfileFromSurveyBtn">' + escapeHtml(t("editInfo")) + '</button>';
+    var editBtn = document.getElementById("editProfileFromSurveyBtn");
+    if (editBtn) editBtn.addEventListener("click", function () { showView("info"); });
+  }
+
+  function todayIso() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1); if (m.length < 2) m = "0" + m;
+    var day = String(d.getDate()); if (day.length < 2) day = "0" + day;
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function isoMinusDays(iso, days) {
+    var d = new Date(iso + "T00:00:00");
+    d.setDate(d.getDate() - days);
+    var m = String(d.getMonth() + 1); if (m.length < 2) m = "0" + m;
+    var day = String(d.getDate()); if (day.length < 2) day = "0" + day;
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  (function prefillInfoDates() {
+    var today = todayIso();
+    infoDateInput.value = today;
+    infoPeriodEndInput.value = today;
+    infoPeriodStartInput.value = isoMinusDays(today, 90);
+  })();
+
+  infoSubmitBtn.addEventListener("click", function () {
+    var name = infoNameInput.value.trim();
+    if (!name) {
+      infoErrorEl.textContent = t("errNameRequired");
+      infoErrorEl.hidden = false;
+      infoNameInput.focus();
+      return;
+    }
+    infoErrorEl.hidden = true;
+    profile = {
+      name: name,
+      team: infoTeamInput.value.trim(),
+      title: infoTitleInput.value.trim(),
+      observer: infoObserverInput.value.trim(),
+      date: infoDateInput.value || todayIso(),
+      periodStart: infoPeriodStartInput.value,
+      periodEnd: infoPeriodEndInput.value,
+      note: infoNoteInput.value.trim()
+    };
+    renderProfileStrips();
+    infoView.hidden = true;
+    wrapEl.hidden = false;
+    initSurvey();
+    showView("survey");
+  });
+
+  newProfileBtn.addEventListener("click", function () {
+    if (!window.confirm(t("confirmReset"))) return;
+    profile = null;
+    answers = new Array(QN).fill(null);
+    evidence = new Array(QN).fill("");
+    questionsEl.querySelectorAll(".qevidence textarea").forEach(function (ta) { ta.value = ""; });
+    infoNameInput.value = ""; infoTeamInput.value = ""; infoTitleInput.value = ""; infoObserverInput.value = ""; infoNoteInput.value = "";
+    var today = todayIso();
+    infoDateInput.value = today; infoPeriodEndInput.value = today; infoPeriodStartInput.value = isoMinusDays(today, 90);
+    render();
+    wrapEl.hidden = true;
+    infoView.hidden = false;
+    infoNameInput.focus();
+  });
+
+  if (pdfBtn) {
+    pdfBtn.addEventListener("click", function () { window.print(); });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function fmt2(n) {
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    return n.toFixed(2);
+  }
+  function fmtPct(n) {
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    return Math.round(n * 100) + "%";
+  }
+
+  /* ============================================================
+     BUILD SURVEY UI — behaviorally-anchored Level 1..5 choices
+  ============================================================ */
+  function buildQuestions() {
+    var html = "";
+    GROUPS.forEach(function (g) {
+      var items = QUESTIONS.filter(function (q) { return q.group === g; });
+      var groupLabel = GROUP_LABELS[g] ? L(GROUP_LABELS[g]) : g;
+      html += '<section class="category" data-group="' + escapeHtml(g) + '">';
+      html += '<div class="category-head"><span class="category-name">' + escapeHtml(groupLabel) + '</span>' +
+        '<span class="category-count">' + items.length + escapeHtml(t("itemsSuffix")) + '</span>' +
+        '<span class="category-importance">' + escapeHtml(t("businessImportance")) + ' ' + IMPORTANCE[g] + '/5</span></div>';
+      items.forEach(function (q) {
+        var idx = QUESTIONS.indexOf(q);
+        var levels = L(q.levels);
+        html += '<div class="qcard" data-idx="' + idx + '" data-answered="0">';
+        html += '<div class="qnum">' + q.id + '</div>';
+        html += '<div class="qsub">' + escapeHtml(L(q.sub)) + '</div>';
+        html += '<p class="qtext">' + escapeHtml(L(q.q)) + '</p>';
+        html += '<div class="level-choices" data-idx="' + idx + '">';
+        for (var v = 1; v <= 5; v++) {
+          html += '<button type="button" class="level-choice" data-val="' + v + '">' +
+            '<span class="lc-badge">' + v + '</span><span class="lc-text">' + escapeHtml(levels[v - 1]) + '</span></button>';
+        }
+        html += '</div>';
+        var evPlaceholder = q.evidenceExample ? L(q.evidenceExample) : t("evidencePlaceholder");
+        html += '<div class="qevidence"><label>' + escapeHtml(t("evidenceLabel")) + '</label>' +
+          '<textarea data-idx="' + idx + '" placeholder="' + escapeHtml(evPlaceholder) + '"></textarea>' +
+          '<p class="qhint">' + escapeHtml(t("qhint")) + '</p></div>';
+        html += '</div>';
+      });
+      html += '</section>';
+    });
+    questionsEl.innerHTML = html;
+
+    questionsEl.querySelectorAll(".level-choices").forEach(function (lk) {
+      lk.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var idx = parseInt(lk.getAttribute("data-idx"), 10);
+        answers[idx] = parseInt(btn.getAttribute("data-val"), 10);
+        render();
+      });
+    });
+    questionsEl.querySelectorAll(".qevidence textarea").forEach(function (ta) {
+      ta.addEventListener("input", function () {
+        var idx = parseInt(ta.getAttribute("data-idx"), 10);
+        evidence[idx] = ta.value;
+        render();
+      });
+    });
+  }
+
+  /* ============================================================
+     RENDER (progress + live selection state)
+  ============================================================ */
+  function render() {
+    var answeredCount = answers.filter(function (a) { return a !== null; }).length;
+
+    questionsEl.querySelectorAll(".qcard").forEach(function (card) {
+      var idx = parseInt(card.getAttribute("data-idx"), 10);
+      var val = answers[idx];
+      card.setAttribute("data-answered", val !== null ? "1" : "0");
+      card.querySelectorAll(".level-choice").forEach(function (btn) {
+        btn.classList.toggle("active", parseInt(btn.getAttribute("data-val"), 10) === val);
+      });
+      var hint = card.querySelector(".qhint");
+      if (hint) hint.classList.toggle("show", val !== null && val >= 4 && !evidence[idx]);
+    });
+
+    bbProgressEl.textContent = LANG === "en"
+      ? (answeredCount + " of " + TOTAL + " items completed")
+      : ("총 " + TOTAL + "개 문항 중 " + answeredCount + "개 완료");
+    bbTrackFillEl.style.width = ((answeredCount / TOTAL) * 100) + "%";
+
+    renderResult();
+  }
+
+  /* ============================================================
+     SCORING ENGINE — survey-only (Part 2 KPI 데이터 입력 제외).
+  ============================================================ */
+  function r10(x) {
+    if (x === null || x === undefined || isNaN(x)) return x;
+    return Math.round(x * 1e10) / 1e10;
+  }
+
+  function bandFor(score) {
+    if (score === null) return null;
+    score = r10(score);
+    if (score >= CUTOFFS.roleModel) return BANDS[0];
+    if (score >= CUTOFFS.strength) return BANDS[1];
+    if (score >= CUTOFFS.stable) return BANDS[2];
+    if (score >= CUTOFFS.develop) return BANDS[3];
+    return BANDS[4];
+  }
+  function bandBadgeClass(band) {
+    if (!band) return "none";
+    if (band.label === "Role Model" || band.label === "Strength") return "success";
+    if (band.label === "Stable") return "warning";
+    return "danger";
+  }
+  function bandKoMap(label) {
+    var map = { "Role Model": "탁월", "Strength": "강점", "Stable": "안정", "Development Needed": "개발필요", "Priority Improvement": "우선개선" };
+    return map[label] || label;
+  }
+  function bandDisplay(band) {
+    if (!band) return t("unratedBand");
+    if (LANG === "en") return band.label;
+    return bandKoMap(band.label) + " (" + band.label + ")";
+  }
+
+  function computeAll() {
+    var groupResults = GROUPS.map(function (g) {
+      var qs = QUESTIONS.map(function (q, i) { return { q: q, idx: i }; }).filter(function (o) { return o.q.group === g; });
+      var score = null;
+      var sum = 0, count = 0;
+      qs.forEach(function (o) { var v = answers[o.idx]; if (v !== null) { sum += v; count++; } });
+      if (count > 0) score = sum / count;
+
+      var importance = IMPORTANCE[g];
+      var priority = score !== null ? (5 - score) * importance : null;
+      var band = score !== null ? bandFor(score) : null;
+
+      return {
+        group: g, groupLabel: GROUP_LABELS[g] ? L(GROUP_LABELS[g]) : g,
+        importance: importance, score: score, priority: priority, band: band,
+        items: qs.map(function (o) { return { q: o.q, idx: o.idx, val: answers[o.idx], evidence: evidence[o.idx] }; })
+      };
+    });
+
+    var answeredQ = answers.filter(function (a) { return a !== null; }).length;
+    var surveyCompletion = answeredQ / QN;
+    var reportReady = surveyCompletion >= 1;
+
+    var evidenceFilled = evidence.filter(function (e) { return e && e.trim().length > 0; }).length;
+    var evidenceRate = evidenceFilled / QN;
+
+    var behaviorAvgAll = answeredQ > 0 ? (answers.filter(function (a) { return a !== null; }).reduce(function (s, v) { return s + v; }, 0) / answeredQ) : null;
+    var sdAll = null;
+    if (answeredQ === QN) {
+      var mean = behaviorAvgAll;
+      var variance = answers.reduce(function (s, v) { return s + Math.pow(v - mean, 2); }, 0) / QN;
+      sdAll = Math.sqrt(variance);
+    }
+
+    var validScores = groupResults.filter(function (r) { return r.score !== null; });
+    var overallScore = validScores.length > 0 ?
+      (validScores.reduce(function (s, r) { return s + r.score; }, 0) / validScores.length) : null;
+    var overallBand = overallScore !== null ? bandFor(overallScore) : null;
+
+    var scores = validScores.map(function (r) { return r.score; });
+    var maxScore = scores.length ? Math.max.apply(null, scores) : null;
+    var minScore = scores.length ? Math.min.apply(null, scores) : null;
+    var range = (maxScore !== null && minScore !== null) ? (maxScore - minScore) : null;
+
+    var pattern = null;
+    if (reportReady && overallScore !== null) {
+      var ovc = r10(overallScore), minc = r10(minScore), rng = r10(range);
+      if (ovc >= 4.20 && minc !== null && minc >= 3.80) pattern = RULES["R-03"];
+      else if (ovc >= 3.80 && rng !== null && rng >= 1.00) pattern = RULES["R-04"];
+      else if (ovc >= 3.00 && ovc <= 3.79 && rng !== null && rng < 1.00) pattern = RULES["R-05"];
+      else if (ovc >= 3.00 && ovc <= 3.79 && rng !== null && rng >= 1.00) pattern = RULES["R-06"];
+      else if (ovc < 3.00) pattern = RULES["R-07"];
+      else pattern = RULES["R-10"];
+    }
+
+    var overclaimFlag = behaviorAvgAll !== null && r10(behaviorAvgAll) >= 4.30 && r10(evidenceRate) < 0.50;
+    var straightLineFlag = sdAll !== null && r10(sdAll) < 0.25;
+
+    var byScore = validScores.slice().sort(function (a, b) { return b.score - a.score; });
+    var byPriority = groupResults.filter(function (r) { return r.priority !== null; }).slice().sort(function (a, b) { return b.priority - a.priority; });
+
+    return {
+      groupResults: groupResults, surveyCompletion: surveyCompletion, reportReady: reportReady,
+      evidenceRate: evidenceRate, behaviorAvgAll: behaviorAvgAll, sdAll: sdAll,
+      range: range, maxScore: maxScore, minScore: minScore, pattern: pattern,
+      overclaimFlag: overclaimFlag, straightLineFlag: straightLineFlag,
+      byScore: byScore, byPriority: byPriority, overallScore: overallScore, overallBand: overallBand
+    };
+  }
+
+  /* ============================================================
+     REPORT TEXT GENERATION — leader's lens, coaching purpose
+     (branches on LANG; Korean and English use separate sentence
+     templates rather than word-substitution, since the grammar
+     differs too much for a shared template.)
+  ============================================================ */
+  function subScoreSentence(groupResult) {
+    var parts = groupResult.items.map(function (it) {
+      var sub = L(it.q.sub);
+      return LANG === "en" ? (sub + " " + it.val + "/5") : (sub + " " + it.val + "점");
+    });
+    return parts.join(", ");
+  }
+
+  function lowestItem(groupResult) {
+    var sorted = groupResult.items.slice().sort(function (a, b) { return a.val - b.val; });
+    return sorted[0];
+  }
+
+  function buildExecutiveSummary(c) {
+    var p = [];
+    var ob = c.overallBand;
+    var feature = c.pattern ? L(c.pattern.feature) : "";
+    if (LANG === "en") {
+      p.push("In this leader observation, the overall observation score is " + fmt2(c.overallScore) + " out of 5, placing it in the " + bandDisplay(ob) + " range. " + feature +
+        (c.range !== null ? (" The spread across competencies is " + fmt2(c.range) + " points.") : ""));
+      if (c.byScore.length) {
+        var top = c.byScore[0];
+        var cnt = CONTENT[top.group];
+        p.push("The competency the leader observed most highly is " + top.groupLabel + " (" + fmt2(top.score) + "). In detail, it was observed as " + subScoreSentence(top) + "." + (cnt ? (" " + L(cnt.strength)) : ""));
+      }
+      if (c.byPriority.length) {
+        var d1 = c.byPriority[0], d2 = c.byPriority.length > 1 ? c.byPriority[1] : null;
+        p.push("Coaching priority is led by " + d1.groupLabel + " (priority " + fmt2(d1.priority) + ")" + (d2 ? (", followed by " + d2.groupLabel + " (priority " + fmt2(d2.priority) + ") in second.") : ".") +
+          " These are not simply the lowest scores \u2014 they combine a lower observation score with high business importance. Over the next 90 days, focusing coaching on " + d1.groupLabel + " will likely be most effective, specifically: " +
+          (CONTENT[d1.group] ? L(CONTENT[d1.group].p30) : "repeat key behaviors on a 30-day cycle."));
+      }
+    } else {
+      p.push("이번 리더 관찰에서 종합 관찰점수는 " + fmt2(c.overallScore) + "점으로 " + bandDisplay(ob) + " 구간에 해당합니다. " + feature +
+        (c.range !== null ? (" 역량 간 관찰점수 범위는 " + fmt2(c.range) + "점입니다.") : ""));
+      if (c.byScore.length) {
+        var top2 = c.byScore[0];
+        var cnt2 = CONTENT[top2.group];
+        p.push("리더가 가장 높게 관찰한 역량은 " + top2.groupLabel + "(" + fmt2(top2.score) + ")입니다. 세부적으로 " + subScoreSentence(top2) + "으로 관찰되었습니다." + (cnt2 ? (" " + L(cnt2.strength)) : ""));
+      }
+      if (c.byPriority.length) {
+        var e1 = c.byPriority[0], e2 = c.byPriority.length > 1 ? c.byPriority[1] : null;
+        p.push("코칭 우선순위는 " + e1.groupLabel + "(우선도 " + fmt2(e1.priority) + ")이 1위" + (e2 ? (", " + e2.groupLabel + "(우선도 " + fmt2(e2.priority) + ")가 2위입니다.") : "입니다.") +
+          " 두 영역은 단순 최저점 선정이 아니라 낮은 관찰점수와 높은 사업 중요도가 함께 반영된 결과입니다. 따라서 향후 90일은 " + e1.groupLabel + "을 코칭의 중심축으로 삼는 것이 가장 효과적이며, 구체적으로는 " +
+          (CONTENT[e1.group] ? L(CONTENT[e1.group].p30) : "핵심 행동을 30일 단위로 반복 관찰합니다."));
+      }
+    }
+    return p;
+  }
+
+  function buildOverviewParagraph(c) {
+    var bandCounts = {};
+    c.groupResults.forEach(function (r) { var k = r.band ? bandDisplay(r.band) : t("unratedBand"); bandCounts[k] = (bandCounts[k] || 0) + 1; });
+    if (LANG === "en") {
+      var distText = Object.keys(bandCounts).map(function (k) { return bandCounts[k] + " " + k; }).join(", ");
+      return "Band distribution across the 7 competencies: " + distText + ". The spread across competencies is " + fmt2(c.range) + " points, which " +
+        (c.range !== null && c.range < 1.0 ?
+          "points to a profile where basic behaviors are observed fairly evenly, rather than one with sharply divided strong and weak areas." :
+          "points to a profile with a clearly observed strength or bottleneck in a specific area.") +
+        " Since this result is based on one leader's observation, it's worth checking together whether it reflects situations with fewer observation opportunities or an impression skewed by recent events.";
+    }
+    var distTextKo = Object.keys(bandCounts).map(function (k) { return k + " " + bandCounts[k] + "개"; }).join(", ");
+    return "7개 역량의 밴드 분포는 " + distTextKo + "입니다. 역량 간 관찰점수 범위는 " + fmt2(c.range) + "점으로, " +
+      (c.range !== null && c.range < 1.0 ?
+        "잘하는 영역과 부족한 영역이 크게 갈리는 유형보다는 기본 행동이 비교적 고르게 관찰되는 유형에 가깝습니다." :
+        "특정 영역에서 뚜렷한 강점 또는 병목이 관찰되는 유형에 가깝습니다.") +
+      " 이 결과는 리더 한 명의 관찰에 기반하므로, 관찰 빈도가 낮았던 상황이나 최근 사건에 편중된 인상은 아닌지 함께 점검하는 것이 좋습니다.";
+  }
+
+  function buildStrengthSection(c) {
+    var picks = c.byScore.slice(0, 2);
+    var html = "";
+    picks.forEach(function (r, i) {
+      var cnt = CONTENT[r.group];
+      if (LANG === "en") {
+        html += "<h3>4." + (i + 1) + " " + escapeHtml(r.groupLabel) + (i === 0 ? ": Relatively Strongest Competency" : "") + "</h3>";
+        html += '<p class="rtext">With an observation score of ' + fmt2(r.score) + ', this was ' + (i === 0 ? "the highest of the 7 competencies" : "in the upper range") + '. In detail, it was observed as ' + subScoreSentence(r) + '. ' + (cnt ? L(cnt.strength) : '') + '</p>';
+        html += '<p class="rtext"><b>' + escapeHtml(t("coachingPerspective")) + '</b> ' + (cnt ? L(cnt.leaderFb) : '') + escapeHtml(t("evidenceExamplePrefix")) + (cnt ? L(cnt.evidence) : '') + escapeHtml(t("evidenceExamplesSuffix")) + '</p>';
+      } else {
+        html += "<h3>4." + (i + 1) + " " + escapeHtml(r.groupLabel) + (i === 0 ? ": 상대적 최상위 역량" : "") + "</h3>";
+        html += '<p class="rtext">관찰점수 ' + fmt2(r.score) + '으로 7개 역량 중 ' + (i === 0 ? "가장 높게 관찰되었습니다" : "상위권으로 관찰되었습니다") + '. 세부적으로 ' + subScoreSentence(r) + '으로 관찰되었습니다. ' + (cnt ? L(cnt.strength) : '') + '</p>';
+        html += '<p class="rtext"><b>코칭 관점 —</b> ' + (cnt ? L(cnt.leaderFb) : '') + ' 관찰 근거 예시: ' + (cnt ? L(cnt.evidence) : '') + ' 등을 코칭 대화에서 구체적으로 확인하고, 다른 기회·동료에게 재현 가능한 방식으로 전환하도록 지원하십시오.</p>';
+      }
+    });
+    return html;
+  }
+
+  function buildDevelopSection(c) {
+    var picks = c.byPriority.slice(0, 2);
+    var html = "";
+    picks.forEach(function (r, i) {
+      var cnt = CONTENT[r.group];
+      if (LANG === "en") {
+        html += "<h3>5." + (i + 1) + " Coaching Priority " + (i + 1) + ": " + escapeHtml(r.groupLabel) + "</h3>";
+        html += '<p class="rtext">With an observation score of ' + fmt2(r.score) + ' and business importance of ' + r.importance + ', the resulting coaching priority is ' + fmt2(r.priority) + '. The underlying items were observed as ' + subScoreSentence(r) + '. ' + (cnt ? L(cnt.develop) : '') + '</p>';
+        html += '<p class="rtext">30-day priority coaching action: ' + (cnt ? L(cnt.p30) : '') + ' Coaching question: \u201c' + (cnt ? L(cnt.leaderQ) : '') + '\u201d</p>';
+      } else {
+        html += "<h3>5." + (i + 1) + " 코칭 우선순위 " + (i + 1) + ": " + escapeHtml(r.groupLabel) + "</h3>";
+        html += '<p class="rtext">관찰점수 ' + fmt2(r.score) + ', 사업 중요도 ' + r.importance + '점을 반영한 코칭우선도는 ' + fmt2(r.priority) + '입니다. 세부 문항은 ' + subScoreSentence(r) + '으로 관찰되었습니다. ' + (cnt ? L(cnt.develop) : '') + '</p>';
+        html += '<p class="rtext">30일 우선 코칭 행동: ' + (cnt ? L(cnt.p30) : '') + ' 코칭 질문: \u201c' + (cnt ? L(cnt.leaderQ) : '') + '\u201d</p>';
+      }
+    });
+
+    var rest = c.byPriority.slice(2, 4);
+    if (rest.length) {
+      if (LANG === "en") {
+        html += "<h3>5." + (picks.length + 1) + " Supplementary Observation</h3>";
+        var namesEn = rest.map(function (r) { return r.groupLabel + " (observed " + fmt2(r.score) + ")"; }).join(", ");
+        html += '<p class="rtext">' + namesEn + ' are not included as primary coaching tasks, but should still be observed as the execution foundation for the key development areas.</p>';
+      } else {
+        html += "<h3>5." + (picks.length + 1) + " 보완 관찰</h3>";
+        var namesKo = rest.map(function (r) { return r.groupLabel + "(관찰 " + fmt2(r.score) + ")"; }).join(", ");
+        html += '<p class="rtext">' + namesKo + '은 주 코칭과제에는 포함하지 않지만, 핵심 개발영역의 실행 기반으로 함께 관찰해야 합니다.</p>';
+      }
+    }
+    return html;
+  }
+
+  function buildReliabilitySection(c) {
+    var html;
+    if (LANG === "en") {
+      html = '<p class="rtext">This result is based on one leader\u2019s observation, not self-assessment. The evidence recording rate is ' + fmtPct(c.evidenceRate) + '. ' +
+        (c.evidenceRate < 0.5 ?
+          'This does not, by rule, block generation of the full report, but for items rated highly, additional verification with a specific situation\u2013behavior\u2013result example is advisable.' :
+          'Refer to the recorded evidence together with the scores to increase confidence in interpretation.') + '</p>';
+      if (c.overclaimFlag) {
+        html += '<p class="rtext">\u26a0 Quality note: the average observation score is ' + fmt2(c.behaviorAvgAll) + ', which is high, while the evidence recording rate is only ' + fmtPct(c.evidenceRate) + ', suggesting a possible leniency bias (generous rating based on rapport). Verify highly rated items against real situation\u2013behavior\u2013result examples.</p>';
+      }
+      if (c.straightLineFlag) {
+        html += '<p class="rtext">\u26a0 Quality note: the standard deviation across the 21 responses is ' + fmt2(c.sdAll) + ', which is very low, suggesting items may not be sufficiently differentiated (central tendency). Rather than a definitive ranking, a verification conversation checking real examples item by item is recommended.</p>';
+      }
+      if (!c.overclaimFlag && !c.straightLineFlag) {
+        html += '<p class="rtext">No notable signals such as leniency or central-tendency bias were found. Still, since this result reflects judgment within the last 90 days of observation, competencies with fewer observation opportunities should be checked further in the coaching conversation.</p>';
+      }
+    } else {
+      html = '<p class="rtext">이 결과는 자기평가가 아니라 리더 한 명의 관찰에 기반합니다. 관찰 근거 기록률은 ' + fmtPct(c.evidenceRate) + '입니다. ' +
+        (c.evidenceRate < 0.5 ?
+          '생성 규칙상 전체 보고서 산출을 막는 조건은 아니지만, 높게 관찰된 문항일수록 구체적 상황–행동–결과 사례로 추가 확인하는 것이 좋습니다.' :
+          '기록된 근거를 함께 참고하여 해석의 신뢰도를 높이십시오.') + '</p>';
+      if (c.overclaimFlag) {
+        html += '<p class="rtext">⚠ 품질 주의: 관찰 점수 평균이 ' + fmt2(c.behaviorAvgAll) + '점으로 높은 반면 근거 기록률은 ' + fmtPct(c.evidenceRate) + '에 그쳐, 관대화 경향(호감도에 따른 후한 평가)의 가능성이 있습니다. 고득점 문항은 실제 상황–행동–결과 사례로 추가 확인하십시오.</p>';
+      }
+      if (c.straightLineFlag) {
+        html += '<p class="rtext">⚠ 품질 주의: 21개 문항 응답의 표준편차가 ' + fmt2(c.sdAll) + '로 매우 낮아 문항 간 변별이 충분하지 않을 가능성이 있습니다(중심화 경향). 확정적 순위 해석보다 문항별 실제 사례를 짚는 검증 대화를 권장합니다.</p>';
+      }
+      if (!c.overclaimFlag && !c.straightLineFlag) {
+        html += '<p class="rtext">관대화 경향이나 중심화 경향과 같은 특이 신호는 발견되지 않았습니다. 다만 결과는 최근 90일 관찰 범위 안에서의 판단이므로, 관찰 기회가 적었던 역량은 코칭 대화에서 추가로 확인하십시오.</p>';
+      }
+    }
+    return html;
+  }
+
+  function buildPlanSection(c) {
+    var picks = c.byPriority.slice(0, 2);
+    var periods = LANG === "en"
+      ? [{ key: "p30", label: "Day 30" }, { key: "p60", label: "Day 60" }, { key: "p90", label: "Day 90" }]
+      : [{ key: "p30", label: "30일" }, { key: "p60", label: "60일" }, { key: "p90", label: "90일" }];
+    var html = '<div class="step-list">';
+    periods.forEach(function (per) {
+      var texts = picks.map(function (r) { var cnt = CONTENT[r.group]; return cnt ? L(cnt[per.key]) : ""; }).filter(Boolean);
+      html += '<div class="step-item"><p class="step-title"><span class="step-num">' + per.label + '</span>' + escapeHtml(t("coachingFocusBehaviors")) + '</p><p class="step-text">' + texts.map(escapeHtml).join(" ") + '</p></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function buildLeaderSection(c) {
+    var rows = c.byPriority.slice(0, 3);
+    var html = '<p class="rtext">' + escapeHtml(t("leaderGuideIntro")) + '</p>';
+    html += '<div class="item-table-wrap"><table class="item-table"><thead><tr><th>' + escapeHtml(t("thCoachingFocus")) + '</th><th>' + escapeHtml(t("thKeyQuestion")) + '</th><th>' + escapeHtml(t("thEvidence")) + '</th><th>' + escapeHtml(t("thFeedback")) + '</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var cnt = CONTENT[r.group];
+      if (!cnt) return;
+      html += "<tr><td class='wrap-cell'>" + escapeHtml(r.groupLabel) + "</td><td class='wrap-cell'>" + escapeHtml(L(cnt.leaderQ)) + "</td><td class='wrap-cell'>" + escapeHtml(L(cnt.evidence)) + "</td><td class='wrap-cell'>" + escapeHtml(L(cnt.leaderFb)) + "</td></tr>";
+    });
+    html += '</tbody></table></div>';
+
+    var ob = c.overallBand;
+    if (ob) {
+      html += '<p class="rtext" style="margin-top:14px;"><b>' + escapeHtml(t("overallBandNotePrefix")) + escapeHtml(bandDisplay(ob)) + escapeHtml(t("overallBandNoteMid")) + '</b>' + escapeHtml(L(ob.leader)) + escapeHtml(t("avoidPhrasePrefix")) + escapeHtml(L(ob.forbidden)) + escapeHtml(t("avoidPhraseSuffix")) + '</p>';
+    }
+    return html;
+  }
+
+  function buildQuestionsSection(c) {
+    var qs = [];
+    var picks = c.byPriority.slice(0, 2);
+    picks.forEach(function (r) { var cnt = CONTENT[r.group]; if (cnt) qs.push(L(cnt.leaderQ)); });
+    if (LANG === "en") {
+      if (picks.length) {
+        var low = lowestItem(picks[0]);
+        qs.push("Why do you think the " + L(low.q.sub) + " item was observed as relatively lower?");
+      }
+      if (c.overclaimFlag) qs.push("Is there a specific example you remember from the last 90 days for the items rated highly?");
+      if (c.straightLineFlag) qs.push("Among the 21 items, were there situations actually observed differently? Is there a scene you remember as especially strong or especially weak?");
+      qs.push("Does the current observation result fairly reflect the accounts and market conditions this salesperson handles, along with the support available over the last 90 days?");
+    } else {
+      if (picks.length) {
+        var lowKo = lowestItem(picks[0]);
+        qs.push(L(lowKo.q.sub) + " 문항이 상대적으로 낮게 관찰된 주된 이유는 무엇이라고 생각합니까?");
+      }
+      if (c.overclaimFlag) qs.push("고득점으로 관찰된 문항에 대해 최근 90일 중 구체적으로 기억나는 사례가 있습니까?");
+      if (c.straightLineFlag) qs.push("21개 문항 중 실제로 다르게 관찰된 상황이 있었습니까? 특별히 강하게 또는 약하게 기억되는 장면이 있습니까?");
+      qs.push("현재 관찰 결과가 이 영업사원이 맡은 고객·시장 상황과 최근 90일의 지원 여건을 공정하게 반영하고 있습니까?");
+    }
+    return "<ul class='q-list'>" + qs.map(function (q) { return "<li>" + escapeHtml(q) + "</li>"; }).join("") + "</ul>";
+  }
+
+  function buildRecommendation(c) {
+    var top = c.byScore[0], dev = c.byPriority[0];
+    if (LANG === "en") {
+      return "The current observation profile is " + (c.overallScore >= 3.0 ? "encouraging in that basic sales execution behaviors are in place." : "one where the repeatability of basic behavior and the observation evidence behind it need to be strengthened across multiple areas.") +
+        " The next coaching step is not to broadly transfer new knowledge, but to connect the habits already observed as a strength in " + (top ? top.groupLabel : "a key competency") + " to " + (dev ? dev.groupLabel : "the priority development area") + ". " +
+        "If a leader runs a short observe\u2013feedback cycle so good behavior recurs with CRM evidence in real opportunities, the current level of stability can be converted into a reproducible strength.";
+    }
+    return "현재 관찰 프로파일은 " + (c.overallScore >= 3.0 ? "기본적인 영업 실행 행동이 형성되어 있다는 점에서 긍정적입니다." : "복수 영역에서 기본 행동의 반복성과 관찰 증거를 함께 강화해야 하는 상태입니다.") +
+      " 다음 코칭 단계는 새로운 지식을 폭넓게 전달하는 것이 아니라, 이미 강점으로 관찰된 " + (top ? top.groupLabel : "핵심 역량") + "의 습관을 " + (dev ? dev.groupLabel : "개발 우선 영역") + "에 연결하는 것입니다. " +
+      "좋은 행동이 실제 기회에서 CRM 근거와 함께 반복해서 나타나도록 리더가 짧은 관찰–피드백 주기를 운영하면, 현재 수준의 안정성을 재현 가능한 강점으로 전환할 수 있습니다.";
+  }
+
+  /* ============================================================
+     RENDER RESULT
+  ============================================================ */
+  function renderResult() {
+    var c = computeAll();
+    var today = new Date();
+    var dateStr = LANG === "en"
+      ? (today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0"))
+      : (today.getFullYear() + "년 " + (today.getMonth() + 1) + "월 " + today.getDate() + "일");
+
+    var html = "";
+
+    html += '<div class="result-card">';
+    html += '<span class="eyebrow">' + escapeHtml(t("reportEyebrow")) + '</span>';
+    html += '<h1 style="margin-top:14px;">' + escapeHtml(t("reportH1")) + '</h1>';
+    html += '<p class="lede" style="margin-bottom:14px;">' + escapeHtml(t("reportLedePrefix")) + dateStr + '</p>';
+    if (profile) {
+      html += '<div class="profile-strip">' + profileSummaryHtml() + '</div>';
+      if (profile.note) {
+        html += '<p class="rtext" style="margin-bottom:14px;"><b>' + escapeHtml(t("labelNotes")) + '</b> ' + escapeHtml(profile.note) + '</p>';
+      }
+    }
+
+    if (!c.reportReady) {
+      html += '<div class="status-banner limited">⚠ ' + escapeHtml(t("statusIncomplete")) + escapeHtml(t("statusLimitedSuffix")) + '</div>';
+    }
+
+    html += '<div class="stat-grid">';
+    html += statTile(t("statOverallScore"), fmt2(c.overallScore), t("statOutOf5"));
+    html += statTileBadge(t("statOverallBand"), c.overallBand);
+    html += statTile(t("statCompletion"), fmtPct(c.surveyCompletion), t("statOutOf21"));
+    html += statTile(t("statEvidenceRate"), fmtPct(c.evidenceRate), t("statOutOf21"));
+    html += '</div>';
+
+    if (c.pattern) {
+      html += '<div class="perspective"><p class="p-label">' + escapeHtml(t("keyFinding")) + '</p><p class="p-main">' + escapeHtml(t("profileTypePrefix")) + escapeHtml(L(c.pattern.pattern)) + '. ' + escapeHtml(L(c.pattern.feature)) + '</p></div>';
+    }
+    html += '</div>';
+
+    if (c.reportReady) {
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2ExecSummary")) + '</h2><p class="card-sub">' + escapeHtml(t("execSummarySub")) + '</p>';
+      buildExecutiveSummary(c).forEach(function (p) { html += '<p class="rtext">' + p + '</p>'; });
+      html += '</div>';
+
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2Overview")) + '</h2>';
+      html += '<p class="rtext">' + escapeHtml(t("overviewIntro")) + '</p>';
+      html += buildReliabilitySection(c);
+      html += '</div>';
+
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2ByCompetency")) + '</h2>';
+      html += '<p class="rtext">' + buildOverviewParagraph(c) + '</p>';
+      html += '<div class="item-table-wrap"><table class="item-table"><thead><tr><th>' + escapeHtml(t("thCompetency")) + '</th><th>' + escapeHtml(t("thObsScore")) + '</th><th>' + escapeHtml(t("thPriority")) + '</th><th>' + escapeHtml(t("thBand")) + '</th></tr></thead><tbody>';
+      c.groupResults.forEach(function (r) {
+        html += "<tr><td class='wrap-cell'>" + escapeHtml(r.groupLabel) + "</td>" +
+          "<td class='num-cell'>" + fmt2(r.score) + "</td>" +
+          "<td class='num-cell'>" + fmt2(r.priority) + "</td>" +
+          "<td><span class='badge " + bandBadgeClass(r.band) + "'>" + escapeHtml(r.band ? bandDisplay(r.band) : t("unratedBand")) + "</span></td></tr>";
+      });
+      html += '</tbody></table></div></div>';
+
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2Strengths")) + '</h2>' + buildStrengthSection(c) + '</div>';
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2Develop")) + '</h2>' + buildDevelopSection(c) + '</div>';
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2Plan")) + '</h2>' + buildPlanSection(c) + '</div>';
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2LeaderGuide")) + '</h2>' + buildLeaderSection(c) + '</div>';
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2Questions")) + '</h2>' + buildQuestionsSection(c) + '</div>';
+      html += '<div class="result-card"><h2>' + escapeHtml(t("h2Recommendation")) + '</h2><p class="rtext">' + buildRecommendation(c) + '</p></div>';
+    }
+
+    html += '<div class="result-card"><h2>' + escapeHtml(t("h2Appendix")) + '</h2>';
+    html += '<div class="note-box"><p>' + escapeHtml(t("noteBoxP1")) + '</p>' +
+      '<p>' + escapeHtml(t("noteBoxP2")) + '</p></div>';
+    html += '<div class="item-table-wrap" style="margin-top:14px;"><table class="item-table"><thead><tr><th>' + escapeHtml(t("thScoreRange")) + '</th><th>' + escapeHtml(t("thBand")) + '</th><th>' + escapeHtml(t("thMeaning")) + '</th></tr></thead><tbody>';
+    BANDS.forEach(function (b) {
+      html += "<tr><td class='num-cell'>" + escapeHtml(b.cond) + "</td><td><span class='badge " + bandBadgeClass({ label: b.label }) + "'>" + escapeHtml(bandDisplay(b)) + "</span></td><td class='wrap-cell'>" + escapeHtml(L(b.intervention)) + "</td></tr>";
+    });
+    html += '</tbody></table></div></div>';
+
+    resultBodyEl.innerHTML = html;
+  }
+
+  function statTile(label, num, sub) {
+    return '<div class="stat-tile"><div class="st-label">' + escapeHtml(label) + '</div>' +
+      '<div class="st-num">' + escapeHtml(num) + '</div><div class="st-avg">' + escapeHtml(sub) + '</div></div>';
+  }
+  function statTileBadge(label, band) {
+    var text = band ? bandDisplay(band) : t("unratedBand");
+    var cls = bandBadgeClass(band);
+    return '<div class="stat-tile"><div class="st-label">' + escapeHtml(label) + '</div>' +
+      '<div class="st-num st-text"><span class="badge ' + cls + '">' + escapeHtml(text) + '</span></div><div class="st-avg">&nbsp;</div></div>';
+  }
+
+  function resetAll() {
+    answers = new Array(QN).fill(null);
+    evidence = new Array(QN).fill("");
+    questionsEl.querySelectorAll(".qevidence textarea").forEach(function (ta) { ta.value = ""; });
+    render();
+    showView("survey");
+  }
+
+  function buildReportText() {
+    var c = computeAll();
+    var lines = [];
+    lines.push(t("copyReportTitle"));
+    if (profile) {
+      lines.push(t("copySubject") + profile.name + (profile.team ? " (" + profile.team + (profile.title ? " · " + profile.title : "") + ")" : ""));
+      if (profile.observer) lines.push(t("copyObserver") + profile.observer);
+      if (profile.periodStart || profile.periodEnd) lines.push(t("copyPeriod") + (profile.periodStart || "—") + " ~ " + (profile.periodEnd || "—"));
+      lines.push(t("copyDate") + profile.date);
+    }
+    lines.push(t("copyOverall") + fmt2(c.overallScore) + " / 5.00 (" + (c.overallBand ? bandDisplay(c.overallBand) : "") + ")");
+    lines.push(t("copyCompletion") + fmtPct(c.surveyCompletion) + t("copyEvidenceRate") + fmtPct(c.evidenceRate));
+    lines.push("");
+    lines.push(t("copyByCompetency"));
+    c.groupResults.forEach(function (r) {
+      lines.push(r.groupLabel + t("copyScoreLabel") + fmt2(r.score) + t("copyPriorityLabel") + fmt2(r.priority) + " | " + (r.band ? bandDisplay(r.band) : t("unratedBand")));
+    });
+    if (c.byPriority.length) {
+      lines.push("");
+      lines.push(t("copyPriorityHeader"));
+      c.byPriority.slice(0, 2).forEach(function (r, i) { lines.push((i + 1) + t("copyPriorityRank") + r.groupLabel + t("copyPriorityOf") + fmt2(r.priority) + ")"); });
+    }
+    return lines.join("\n");
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+
+  function fillInfoFormFromProfile() {
+    if (!profile) return;
+    infoNameInput.value = profile.name || "";
+    infoTeamInput.value = profile.team || "";
+    infoTitleInput.value = profile.title || "";
+    infoObserverInput.value = profile.observer || "";
+    infoDateInput.value = profile.date || todayIso();
+    infoPeriodStartInput.value = profile.periodStart || "";
+    infoPeriodEndInput.value = profile.periodEnd || "";
+    infoNoteInput.value = profile.note || "";
+  }
+
+  function showView(view) {
+    if (view === "info") {
+      wrapEl.hidden = true;
+      infoView.hidden = false;
+      fillInfoFormFromProfile();
+      window.scrollTo(0, 0);
+      infoNameInput.focus();
+      return;
+    }
+    infoView.hidden = true;
+    wrapEl.hidden = false;
+    if (view === "result") {
+      surveyView.hidden = true;
+      bottomBar.hidden = true;
+      document.body.classList.remove("has-bottombar");
+      resultView.hidden = false;
+      resultView.classList.remove("view-enter");
+      void resultView.offsetWidth;
+      resultView.classList.add("view-enter");
+    } else {
+      resultView.hidden = true;
+      surveyView.hidden = false;
+      bottomBar.hidden = false;
+      document.body.classList.add("has-bottombar");
+      surveyView.classList.remove("view-enter");
+      void surveyView.offsetWidth;
+      surveyView.classList.add("view-enter");
+    }
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("viewResultBtn").addEventListener("click", function () {
+    var answeredCount = answers.filter(function (a) { return a !== null; }).length;
+    if (answeredCount < TOTAL) {
+      var remaining = TOTAL - answeredCount;
+      showToast(t("toastIncompletePrefix") + remaining + t("toastIncompleteSuffix"));
+      return;
+    }
+    showView("result");
+  });
+
+  document.getElementById("backBtn").addEventListener("click", function () { showView("survey"); });
+  document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var text = buildReportText();
+    var done = function () { showToast(t("toastCopied")); };
+    var fail = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      } catch (e) {
+        showToast(t("toastCopyFailed"));
+      }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fail);
+      } else { fail(); }
+    } catch (e) { fail(); }
+  });
+
+  // ---- Boot: intake screen (관찰 대상 기본 정보) shows first; the survey itself is built
+  // and shown only after the leader submits the profile form.
+  var surveyInitDone = false;
+  function initSurvey() {
+    if (surveyInitDone) return;
+    surveyInitDone = true;
+    document.body.classList.add("has-bottombar");
+    buildQuestions();
+    render();
+  }
+  infoNameInput.focus();
+})();
+
+</script>
+
+</body></html>
