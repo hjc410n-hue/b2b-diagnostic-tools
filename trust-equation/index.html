@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신뢰 방정식 자가진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Be+Vietnam+Pro:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #F3F6FA;
+    --surface: #FFFFFF;
+    --surface-alt: #E8EEF6;
+    --ink: #15202E;
+    --ink-muted: #55637A;
+    --ink-faint: #8695AA;
+    --border: #D8E2EE;
+    --border-strong: #BECCDF;
+    --accent: #1E4A78;
+    --accent-ink: #F3F8FC;
+    --accent-soft: #D9E6F4;
+    --accent-soft-border: #A8C5E3;
+    --success: #3F8F5C;
+    --success-soft: #E1F1E5;
+    --success-soft-border: #BFDECB;
+    --warning: #B9812A;
+    --warning-soft: #F6ECD8;
+    --warning-soft-border: #E7D2A6;
+    --danger: #BD5240;
+    --danger-soft: #F7E5E1;
+    --danger-soft-border: #E9C4B9;
+    --shadow: 0 1px 2px rgba(21,32,46,0.05), 0 8px 24px -12px rgba(21,32,46,0.22);
+    --font-display: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0D1420;
+      --surface: #131C2A;
+      --surface-alt: #1A2434;
+      --ink: #E7EDF6;
+      --ink-muted: #9FAEC3;
+      --ink-faint: #6C7C93;
+      --border: #233044;
+      --border-strong: #32425C;
+      --accent: #5A9BD6;
+      --accent-ink: #0A1420;
+      --accent-soft: #1D3450;
+      --accent-soft-border: #3A5A80;
+      --success: #6CBB86;
+      --success-soft: #1B2E1F;
+      --success-soft-border: #2D4C36;
+      --warning: #E0B15F;
+      --warning-soft: #302711;
+      --warning-soft-border: #4B3C1E;
+      --danger: #E28E7C;
+      --danger-soft: #2F1D18;
+      --danger-soft-border: #4C3128;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px -12px rgba(0,0,0,0.55);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0D1420;
+    --surface: #131C2A;
+    --surface-alt: #1A2434;
+    --ink: #E7EDF6;
+    --ink-muted: #9FAEC3;
+    --ink-faint: #6C7C93;
+    --border: #233044;
+    --border-strong: #32425C;
+    --accent: #5A9BD6;
+    --accent-ink: #0A1420;
+    --accent-soft: #1D3450;
+    --accent-soft-border: #3A5A80;
+    --success: #6CBB86;
+    --success-soft: #1B2E1F;
+    --success-soft-border: #2D4C36;
+    --warning: #E0B15F;
+    --warning-soft: #302711;
+    --warning-soft-border: #4B3C1E;
+    --danger: #E28E7C;
+    --danger-soft: #2F1D18;
+    --danger-soft-border: #4C3128;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px -12px rgba(0,0,0,0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-display);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 24px 32px; }
+  body.has-bottombar .wrap { padding-bottom: 104px; }
+
+  header.page { margin: 0 0 28px; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-border);
+    padding: 5px 11px; border-radius: 100px; margin-bottom: 16px;
+  }
+
+  h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 900; letter-spacing: -0.01em; margin: 0 0 12px; text-wrap: balance; }
+  .lede { color: var(--ink-muted); font-size: 15px; margin: 0 0 18px; max-width: 62ch; }
+
+  section.category { margin-bottom: 28px; }
+  section.category:last-child { margin-bottom: 0; }
+
+  .category-head {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .category-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .category-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+  .qcard {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
+    border-radius: 10px; padding: 16px 18px; margin-bottom: 10px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .qcard:last-child { margin-bottom: 0; }
+  .qcard[data-answered="1"] { border-left-color: var(--accent); }
+
+  .qnum { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); font-weight: 700; margin-bottom: 4px; letter-spacing: 0.04em; }
+
+  .bottombar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    background: var(--surface); border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 24px -16px rgba(21,32,46,0.35);
+  }
+  .bottombar-inner {
+    max-width: 760px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .bb-status { min-width: 0; }
+  .bb-progress { font-size: 12.5px; color: var(--ink-muted); margin: 0 0 6px; }
+  .bb-track { position: relative; width: 180px; max-width: 40vw; height: 6px; border-radius: 4px; background: var(--surface-alt); overflow: hidden; }
+  .bb-track-fill { position: absolute; inset: 0; width: 0%; background: var(--accent); border-radius: 4px; transition: width .2s ease; }
+
+  .btn {
+    font-family: var(--font-display); font-size: 13.5px; font-weight: 700;
+    padding: 11px 18px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+    transition: background .12s ease, border-color .12s ease; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-alt); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; border-color: transparent; padding-left: 4px; padding-right: 4px; color: var(--ink-muted); }
+  .btn.ghost:hover { background: transparent; color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .result-view { padding: 40px 24px 64px; }
+  .result-view[hidden] { display: none; }
+  .result-page { max-width: 720px; margin: 0 auto; }
+  .back-btn { margin-bottom: 22px; display: inline-flex; align-items: center; }
+
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .result-card h2 { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+  .result-card .card-sub { font-size: 12.5px; color: var(--ink-faint); margin: 0 0 20px; }
+
+  .badge {
+    display: inline-flex; align-items: center; font-size: 12px; font-weight: 700;
+    padding: 4px 11px; border-radius: 100px; white-space: nowrap;
+  }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .badge.warning { background: var(--warning-soft); color: var(--warning); }
+  .badge.success { background: var(--success-soft); color: var(--success); }
+  .badge.none { background: var(--surface-alt); color: var(--ink-faint); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 22px; }
+  @media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat-tile { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--surface-alt); }
+  .stat-tile .st-label { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+  .stat-tile .st-num { font-family: var(--font-mono); font-size: 22px; font-weight: 700; line-height: 1; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .stat-tile .st-num.st-text { font-family: var(--font-display); font-size: 15px; line-height: 1.3; }
+  .stat-tile .st-avg { font-size: 11px; color: var(--ink-faint); margin-bottom: 8px; }
+
+  .perspective {
+    background: var(--accent-soft); border: 1px solid var(--accent-soft-border); border-radius: 10px;
+    padding: 16px 18px; margin: 0 0 4px;
+  }
+  .perspective .p-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  .perspective .p-main { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0; line-height: 1.7; }
+
+  .item-table-wrap { overflow-x: auto; }
+  table.item-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.item-table th {
+    text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-faint);
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 0 10px 8px; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.item-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; white-space: nowrap; }
+  table.item-table td.wrap-cell { white-space: normal; min-width: 200px; }
+  table.item-table tr:last-child td { border-bottom: none; }
+  .num-cell { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .step-list { display: flex; flex-direction: column; gap: 12px; }
+  .step-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface-alt); }
+  .step-title { font-size: 13.5px; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .step-title .step-num {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--accent);
+    width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex: 0 0 20px;
+  }
+  .step-text { font-size: 12.5px; color: var(--ink-muted); line-height: 1.7; margin: 0; }
+
+  .note-box { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; background: var(--surface-alt); }
+  .note-box p { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); margin: 0; }
+  .note-box p + p { margin-top: 10px; }
+
+  .result-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .result-actions .btn { flex: 1; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px);
+    background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500;
+    padding: 10px 18px; border-radius: 8px; opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease; z-index: 30; box-shadow: var(--shadow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .view-enter { animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .view-enter { animation: none !important; }
+  }
+
+  footer.page { margin: 40px auto 0; font-size: 11.5px; color: var(--ink-faint); text-align: center; }
+</style>
+</head><body>
+<style>
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .name-field { margin-top: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .name-field label { font-size: 12.5px; color: var(--ink-muted); font-weight: 700; }
+  .name-field input {
+    font-family: var(--font-display); font-size: 16px; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); min-width: 220px;
+  }
+  .name-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .part-intro { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+  .part-intro b { color: var(--ink); }
+  .pair { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; margin-bottom: 10px; }
+  @media (min-width: 600px) { .pair { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+  .opt {
+    text-align: left; font-family: var(--font-display); font-size: 14px; line-height: 1.6; color: var(--ink);
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start; min-height: 44px;
+  }
+  button.opt { cursor: pointer; transition: background .12s ease, border-color .12s ease; }
+  button.opt:hover { border-color: var(--border-strong); }
+  button.opt.active { background: var(--accent-soft); border-color: var(--accent); }
+  button.opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .opt .tag { font-family: var(--font-mono); font-weight: 700; font-size: 12px; color: var(--accent-ink); background: var(--accent); border-radius: 5px; width: 22px; height: 22px; flex: 0 0 22px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .situation { font-size: 13px; color: var(--ink-muted); background: var(--surface-alt); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; line-height: 1.65; }
+  .situation b { color: var(--ink); }
+  .fc { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+  .fc button {
+    font-family: var(--font-display); font-size: 12.5px; font-weight: 700; padding: 10px 4px; min-height: 44px;
+    border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-muted);
+    cursor: pointer; line-height: 1.3; transition: background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .fc button:hover { background: var(--surface-alt); }
+  .fc button.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .fc button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fc button:disabled { cursor: default; }
+  .fc button:disabled:not(.active) { opacity: .5; }
+  .fc button:disabled:hover:not(.active) { background: var(--surface); }
+  .part-locked .qcard { background: var(--surface-alt); }
+  .gate { background: var(--surface); border: 1px dashed var(--accent-soft-border); border-radius: 12px; padding: 18px; margin: 4px 0 28px; text-align: center; }
+  .gate p { font-size: 13px; color: var(--ink-muted); line-height: 1.7; margin: 0 0 12px; }
+  .gate p b { color: var(--ink); }
+  .gate.done { border-style: solid; background: var(--surface-alt); }
+  .gate.done p { margin: 0; }
+  .formula-box {
+    border: 1px solid var(--border); background: var(--surface-alt); border-radius: 12px;
+    padding: 18px 20px; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  }
+  .formula-box.secondary { background: transparent; padding: 12px 20px; }
+  .formula { display: flex; align-items: center; gap: 14px; font-family: var(--font-mono); flex-wrap: wrap; }
+  .formula .t-big { font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .formula .t-mid { font-size: 24px; font-weight: 700; color: var(--ink-muted); line-height: 1; font-variant-numeric: tabular-nums; }
+  .formula .eq { font-size: 18px; color: var(--ink-faint); }
+  .f-label { font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--ink-muted); width: 100%; margin-bottom: -4px; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: 14px; font-weight: 700; }
+  .frac .num { padding: 0 6px 5px; border-bottom: 2px solid var(--ink-muted); white-space: nowrap; }
+  .frac .den { padding-top: 5px; color: var(--danger); }
+  .grade-side { text-align: right; }
+  .grade-side .badge { font-size: 13px; padding: 6px 14px; }
+  .grade-side .g-range { font-size: 11px; color: var(--ink-faint); margin-top: 6px; }
+  .bars { display: flex; flex-direction: column; gap: 14px; margin: 18px 0 22px; }
+  .bar-row { display: grid; grid-template-columns: 104px minmax(0,1fr); align-items: center; gap: 12px; }
+  .bar-label { font-size: 12.5px; font-weight: 700; }
+  .bar-label small { display: block; font-weight: 500; color: var(--ink-faint); font-size: 10.5px; }
+  .bar-pair { display: flex; flex-direction: column; gap: 5px; }
+  .bar-line { display: grid; grid-template-columns: 30px minmax(0,1fr) 40px; align-items: center; gap: 8px; }
+  .bar-line .bl { font-size: 10.5px; color: var(--ink-faint); font-weight: 700; }
+  .bar-track { position: relative; height: 10px; background: var(--surface-alt); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { position: absolute; top: 0; left: 0; bottom: 0; border-radius: 6px; }
+  .bar-fill.success { background: var(--success); }
+  .bar-fill.warning { background: var(--warning); }
+  .bar-fill.danger { background: var(--danger); }
+  .bar-fill.know { background: var(--accent-soft-border); }
+  .bar-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-val.k { color: var(--ink-faint); }
+  .legend { display: flex; gap: 16px; font-size: 11.5px; color: var(--ink-muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 8px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+  .section-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 6px; }
+  .insight-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 14px; }
+  @media (min-width: 560px) { .insight-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+  .insight { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface-alt); }
+  .insight.wide { grid-column: 1 / -1; }
+  .insight h3 { font-size: 12.5px; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+  .insight p { font-size: 12.5px; color: var(--ink-muted); line-height: 1.7; margin: 0; }
+  .insight ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.7; }
+  .quad { display: grid; grid-template-columns: 64px minmax(0,1fr) minmax(0,1fr); gap: 6px; margin-top: 10px; font-size: 12px; }
+  .quad .ax { font-size: 10.5px; color: var(--ink-faint); font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.3; }
+  .quad .cell { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--surface); min-height: 74px; }
+  .quad .cell .cl { font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+  .quad .cell .ce { font-family: var(--font-mono); font-weight: 700; font-size: 13px; color: var(--accent); }
+  .quad .cell.hl { border-color: var(--danger-soft-border); background: var(--danger-soft); }
+  .review { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+  .review:first-of-type { border-top: none; padding-top: 0; }
+  .review .rq { font-size: 12.5px; color: var(--ink); font-weight: 700; margin: 0 0 4px; }
+  .review .ra { font-size: 12.5px; color: var(--ink-muted); margin: 0 0 4px; }
+  .review .rw { font-size: 12.5px; color: var(--ink-muted); margin: 0; }
+  .el-block { border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+  .el-block:last-child { margin-bottom: 0; }
+  .el-block.strength { border-left: 4px solid var(--success); }
+  .el-block.improve { border-left: 4px solid var(--danger); }
+  .el-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .el-head h3 { font-size: 14px; margin: 0; }
+  .el-head .bset { display: flex; gap: 6px; flex-wrap: wrap; }
+  .el-block p { font-size: 13px; line-height: 1.75; margin: 0 0 10px; color: var(--ink); }
+  .el-block p.quad-line { font-size: 12.5px; color: var(--ink-muted); background: var(--surface-alt); border-radius: 8px; padding: 9px 12px; }
+  .el-block ol { margin: 0; padding-left: 20px; font-size: 12.8px; line-height: 1.8; color: var(--ink-muted); }
+  .el-block .caution { font-size: 12px; color: var(--warning); margin: 10px 0 0; }
+  .src-list { font-size: 12px; color: var(--ink-muted); line-height: 1.75; margin: 0; padding-left: 18px; }
+  .print-only-date { font-size: 12px; color: var(--ink-faint); margin: -12px 0 18px; }
+  @media print {
+    .bottombar, .back-btn, .result-actions, .toast, #surveyView { display: none !important; }
+    .result-view { padding: 0; }
+    .result-card { box-shadow: none; break-inside: avoid; }
+    body { background: #fff; }
+    .item-table-wrap { overflow: visible; }
+    table.item-table { font-size: 11px; table-layout: auto; }
+    table.item-table th, table.item-table td { white-space: normal; padding: 7px 6px; }
+    table.item-table td.wrap-cell { min-width: 0; }
+  }
+
+  /* ---- v5: 언어 전환 ---- */
+  header.page { position: relative; }
+  .lang-switch { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .lang-switch button { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; padding: 6px 12px; min-height: 34px; border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; }
+  .lang-switch button + button { border-left: 1px solid var(--border-strong); }
+  .lang-switch button.active { background: var(--accent); color: var(--accent-ink); }
+  .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  header.page .lang-switch { float: right; margin: 0 0 8px 12px; }
+  .result-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .result-top .back-btn { margin-bottom: 22px; }
+  html[lang="en"] .bar-row { grid-template-columns: 124px minmax(0,1fr); }
+  html[lang="en"] .bar-line { grid-template-columns: 38px minmax(0,1fr) 40px; }
+  html[lang="en"] .quad { grid-template-columns: 70px minmax(0,1fr) minmax(0,1fr); }
+  html[lang="vi"] { --font-display: "Be Vietnam Pro", "Noto Sans", sans-serif; }
+  html[lang="vi"] .bar-row { grid-template-columns: 150px minmax(0,1fr); }
+  html[lang="vi"] .bar-line { grid-template-columns: 38px minmax(0,1fr) 40px; }
+  html[lang="vi"] .quad { grid-template-columns: 84px minmax(0,1fr) minmax(0,1fr); }
+  @media print { .lang-switch { display: none !important; } }
+  /* PDF 다운로드용 복제본: 인쇄용 표 규칙을 같이 적용 */
+  .pdf-mode .item-table-wrap { overflow: visible; }
+  .pdf-mode table.item-table { font-size: 10.5px; table-layout: auto; width: 100%; }
+  .pdf-mode table.item-table th, .pdf-mode table.item-table td { white-space: normal; padding: 6px 5px; }
+  .pdf-mode table.item-table td.wrap-cell { min-width: 0 !important; }
+  .pdf-mode .result-card { box-shadow: none; }
+</style>
+
+<div class="wrap" id="wrap">
+
+  <main id="surveyView">
+    <header class="page">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">English</button><button type="button" data-lang="vi">Tiếng Việt</button>
+      </div>
+      <span class="eyebrow">TRUST EQUATION SELF-DIAGNOSTIC</span>
+      <h1 data-i18n="h1"></h1>
+      <p class="lede" data-i18n="lede"></p>
+      <div class="perspective" style="margin:0 0 16px;">
+        <p class="p-label" data-i18n="pLabel"></p>
+        <p class="p-main" data-i18n="pMain"></p>
+        <p style="font-size:11.5px;color:var(--ink-faint);margin:8px 0 0;" data-i18n="pCite"></p>
+      </div>
+      <div class="name-field">
+        <label for="respName" data-i18n="nameLabel"></label>
+        <input id="respName" type="text" maxlength="30" data-i18n-ph="namePh">
+      </div>
+    </header>
+
+    <div class="questions" id="questions"></div>
+  </main>
+
+  <div class="bottombar" id="bottomBar">
+    <div class="bottombar-inner">
+      <div class="bb-status">
+        <p class="bb-progress" id="bbProgress"></p>
+        <div class="bb-track"><div class="bb-track-fill" id="bbTrackFill"></div></div>
+      </div>
+      <button class="btn primary" id="viewResultBtn" type="button" data-i18n="viewResult"></button>
+    </div>
+  </div>
+
+  <section class="result-view" id="resultView" hidden>
+    <div class="result-page">
+      <div class="result-top">
+        <button class="btn ghost back-btn" id="backBtn" type="button" data-i18n="back"></button>
+        <div class="lang-switch" id="langSwitch2" role="group" aria-label="Language">
+          <button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">English</button><button type="button" data-lang="vi">Tiếng Việt</button>
+        </div>
+      </div>
+
+      <!-- 1. FACTS -->
+      <div class="result-card">
+        <span class="eyebrow" data-i18n="reportEyebrow"></span>
+        <h1 style="margin-top:14px;" id="resultTitle"></h1>
+        <p class="print-only-date" id="resultDate"></p>
+        <p class="section-tag">01 · FACTS</p>
+        <h2 data-i18n="factsH2"></h2>
+        <p class="card-sub" data-i18n="factsSub"></p>
+        <div class="formula-box" id="formulaBox"></div>
+        <div class="formula-box secondary" id="formulaBoxK"></div>
+        <div class="bars" id="bars"></div>
+        <div class="legend"><span><i style="background:var(--success)"></i><span data-i18n="legendD"></span></span><span><i style="background:var(--accent-soft-border)"></i><span data-i18n="legendK"></span></span><span data-i18n="legendS"></span></div>
+        <div class="stat-grid" id="statGrid" style="margin-top:18px;"></div>
+      </div>
+
+      <!-- 2. CONTEXT -->
+      <div class="result-card">
+        <p class="section-tag">02 · CONTEXT</p>
+        <h2 data-i18n="ctxH2"></h2>
+        <p class="card-sub" data-i18n="ctxSub"></p>
+        <div class="perspective" style="margin-bottom:12px;">
+          <p class="p-label" id="gradeLabel"></p>
+          <p class="p-main" id="gradeText"></p>
+        </div>
+        <div class="note-box" style="margin-bottom:18px;">
+          <p data-i18n="sNote"></p>
+        </div>
+        <div class="item-table-wrap">
+          <table class="item-table" id="elementTable"></table>
+        </div>
+      </div>
+
+      <!-- 3. INSIGHTS -->
+      <div class="result-card">
+        <p class="section-tag">03 · INSIGHTS</p>
+        <h2 data-i18n="insH2"></h2>
+        <p class="card-sub" data-i18n="insSub"></p>
+        <div class="perspective">
+          <p class="p-label" id="profileLabel"></p>
+          <p class="p-main" id="profileText"></p>
+        </div>
+        <div class="insight-grid" id="insightGrid"></div>
+      </div>
+
+      <!-- 4. ACTIONS -->
+      <div class="result-card">
+        <p class="section-tag" data-i18n="actStrTag"></p>
+        <h2 data-i18n="actStrH2"></h2>
+        <p class="card-sub" data-i18n="actStrSub"></p>
+        <div id="strengthBlocks"></div>
+      </div>
+
+      <div class="result-card">
+        <p class="section-tag" data-i18n="actImpTag"></p>
+        <h2 data-i18n="actImpH2"></h2>
+        <p class="card-sub" data-i18n="actImpSub"></p>
+        <div id="improveBlocks"></div>
+      </div>
+
+      <div class="result-card">
+        <p class="section-tag" data-i18n="planTag"></p>
+        <h2 data-i18n="planH2"></h2>
+        <p class="card-sub" data-i18n="planSub"></p>
+        <div class="step-list" id="planList"></div>
+      </div>
+
+      <div class="result-card">
+        <h2 data-i18n="methH2"></h2>
+        <p class="card-sub" data-i18n="methSub"></p>
+        <div class="note-box" style="margin-bottom:14px;">
+          <p data-i18n="meth1"></p>
+          <p data-i18n="meth2"></p>
+          <p data-i18n="meth3"></p>
+          <p data-i18n="meth4"></p>
+          <p data-i18n="meth5"></p>
+        </div>
+        <ul class="src-list">
+          <li data-i18n="src1"></li>
+          <li data-i18n="src2"></li>
+          <li data-i18n="src3"></li>
+        </ul>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn" id="resetBtn" type="button" data-i18n="reset"></button>
+        <button class="btn" id="printBtn" type="button" data-i18n="print"></button>
+        <button class="btn primary" id="pdfBtn" type="button" data-i18n="pdf"></button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page" id="pageFooter" data-i18n="footer"></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var I18N = {};
+  // ================= 한국어 (KO) =================
+  I18N.ko = {
+    htmlLang: "ko",
+    ui: {
+      title: "신뢰 방정식 자가진단",
+      h1: "신뢰 방정식 자가진단",
+      lede: "고객의 신뢰를 만드는 네 가지 요소를 <b>실제로 하는 것</b>과 <b>알고 있는 것</b>으로 나누어 진단합니다. 먼저 Part 1(평소의 나, 16문항)에 답하고, 응답을 확정한 뒤 Part 2(상황 판단, 12문항)로 넘어갑니다. 두 Part를 모두 마치면 신뢰 지수와 함께 아는 것과 하는 것 사이의 격차를 분석한 보고서를 볼 수 있습니다. 약 8~10분 걸립니다.",
+      pLabel: "이 진단의 관점",
+      pMain: "신뢰는 전문성이 저절로 만들어 주는 것이 아니라 신용·신뢰성·친밀감의 합을 자기중심성으로 나눈 값입니다. 고객의 신뢰를 얻는 가장 큰 변수는 내가 나를 얼마나 내려놓는가입니다.",
+      pCite: "Maister, Green &amp; Galford, <i>The Trusted Advisor</i> (2000)의 신뢰 방정식 T = (C + R + I) / S",
+      nameLabel: "이름 (선택)",
+      namePh: "보고서에 표시됩니다",
+      viewResult: "결과 보기 →",
+      back: "← 설문으로 돌아가기",
+      reportEyebrow: "신뢰 방정식 진단 보고서",
+      factsH2: "신뢰 지수: 하는 것과 아는 것",
+      factsSub: "신뢰 단계는 실제 행동(Part 1)으로 판정합니다. 인식 기준 T는 '아는 만큼 행동한다면' 도달할 수 있는 수준입니다.",
+      legendD: "행동 점수 (색은 수준)",
+      legendK: "인식 점수",
+      legendS: "S는 낮을수록 좋음",
+      ctxH2: "이 점수가 의미하는 것",
+      ctxSub: "신뢰 단계와 요소별로 고객이 마음속에서 던지는 질문",
+      sNote: "<b style=\"color:var(--ink);\">왜 분모(S)가 가장 큰 변수인가.</b> C·R·I는 더해지지만 S는 나눕니다. 그래서 전문성(C)을 아무리 쌓아도 고객 앞에서 내 실적·체면·불안이 드러나면 신뢰 전체가 그만큼 나눠집니다. 반대로 S가 낮아지면 이미 가진 C·R·I가 고객에게 온전히 전달됩니다. C·R·I는 쌓는 데 시간이 걸리지만 S는 대화 한 순간에 드러나고, 그만큼 오늘 당장 바꿀 수도 있는 요소입니다.",
+      insH2: "진단에서 읽히는 것",
+      insSub: "신뢰 프로필, 앎-행동 격차, 지렛대 분석, 다시 볼 상황 판단",
+      actStrTag: "04 · ACTIONS — 강점 활용",
+      actStrH2: "잘하고 있는 것을 더 크게 쓰는 법",
+      actStrSub: "실제 행동 기준으로 상대적으로 가장 강한 요소부터 정리했습니다",
+      actImpTag: "04 · ACTIONS — 개선 과제",
+      actImpH2: "신뢰를 가장 빨리 끌어올리는 개선 포인트",
+      actImpSub: "실제 행동 기준으로 가장 약한 요소부터, 앎-행동 유형에 맞춰 정리했습니다",
+      planTag: "04 · ACTIONS — 30일 실천 계획",
+      planH2: "다음 30일 동안 할 일",
+      planSub: "진단 결과에 맞춰 자동으로 구성된 계획입니다",
+      methH2: "진단 방법, 해석상 주의사항, 출처",
+      methSub: "결과를 읽기 전에 알아두면 좋은 것",
+      meth1: "<b style=\"color:var(--ink);\">왜 두 문장 중 하나를 고르게 했나.</b> '그렇다/아니다'로 묻는 자가진단은 바람직한 답을 고르기 쉽습니다. Part 1은 두 문장 모두 현장에서 근거를 갖고 하는 행동으로 짝을 지었고, 양쪽 모두에 그렇게 하는 이유를 붙였습니다. 그 행동 때문에 생긴 대가나 아쉬운 결과도 어느 한쪽에만 몰리지 않도록 양쪽에 고루 배치했습니다. 문장의 모양만 보고는 어느 쪽이 모범 답인지 알 수 없게 하기 위해서입니다. Part 2는 반대로 신뢰 원리에 비추어 더 나은 대응을 고르게 해서 '아는 것'을 따로 측정합니다. 두 결과의 차이가 앎-행동 격차입니다.",
+      meth2: "<b style=\"color:var(--ink);\">왜 Part 1을 먼저 확정하게 했나.</b> Part 2의 상황과 해설을 본 뒤 Part 1로 돌아가 답을 고치면, 실제 행동이 아니라 알게 된 원리가 응답에 섞입니다. 그래서 Part 1 응답을 확정한 뒤에만 Part 2가 열리고, 확정한 Part 1은 고칠 수 없습니다.",
+      meth3: "그래도 자가진단에는 한계가 있습니다. 같은 Part 1 문항을 상사·동료 또는 신뢰하는 고객에게 '이 사람은 어느 쪽에 가까운가'로 물어 비교하면 훨씬 정확한 그림을 얻을 수 있습니다.",
+      meth4: "신뢰 단계 구분(7.0 / 4.0 / 2.0), 요소별 수준 구분, 앎-행동 유형 기준은 교육 현장 해석을 위해 설정한 기준이며 통계적으로 검증된 규준(norm)이 아닙니다. 점수의 절대값보다 요소 간 상대적 차이와 30일 뒤 재진단에서의 변화에 주목해 주세요.",
+      meth5: "S(자기중심성)가 높게 나왔다고 해서 '이기적인 사람'이라는 뜻이 아닙니다. 실적 압박이나 불안이 고객 앞에서 드러나고 있다는 신호로 읽어 주세요.",
+      src1: "신뢰 방정식 원전: David H. Maister, Charles H. Green, Robert M. Galford, <i>The Trusted Advisor</i> (Free Press, 2000).",
+      src2: "독립명제: 신뢰는 전문성이 저절로 만들어 주는 것이 아니라 신용·신뢰성·친밀감의 합을 자기중심성으로 나눈 값이며, 고객의 신뢰를 얻는 가장 큰 변수는 내가 나를 얼마나 내려놓는가이다.",
+      src3: "문항, 점수 환산 방식, 단계 구분, 해석 문구는 B2B 영업 교육용으로 새로 작성한 것이며, Trusted Advisor Associates의 공식 TQ 진단과는 별개입니다.",
+      reset: "다시 진단하기",
+      print: "PDF 출력(인쇄)",
+      pdf: "PDF 다운로드",
+      footer: "신뢰 방정식 자가진단 v5 · T = (C + R + I) / S · 행동과 인식 분리 진단 · B2B 영업 교육용"
+    },
+    t: {
+      fcLabels: ["A에<br>매우 가깝다", "A에<br>조금 더", "B에<br>조금 더", "B에<br>매우 가깝다"],
+      p1Name: "Part 1 · 평소의 나", p1Count: "16문항",
+      p1Intro: "두 문장은 모두 현장에서 나름의 이유를 갖고 하는 행동입니다. 정답은 없습니다. <b>최근 한 달 동안 실제의 나에 더 가까운 쪽</b>을 고르세요. 둘 다 해당되더라도 더 자주 하는 쪽을 고르면 됩니다.",
+      gateBtn: "Part 1 응답 확정하고 Part 2로 →",
+      p2Name: "Part 2 · 상황 판단", p2Count: "12문항",
+      p2Intro: "이번에는 내가 평소 어떻게 하는지가 아니라 판단을 묻습니다. 두 대응 모두 경험 많은 영업인들이 실제로 택하는 방법이며, 각자 그럴 만한 이유가 있습니다. 그중 <b>고객의 신뢰를 더 높인다고 판단하는 쪽</b>을 고르세요.",
+      sitLabel: "상황",
+      aria: function (num) { return num + " 응답"; },
+      toastP1Lock: function (left, q) { return "Part 1을 먼저 완성해 주세요 (" + left + "문항 남음, " + q + "부터)"; },
+      toastP1: function (left) { return "Part 1을 먼저 완성해 주세요 (" + left + "문항 남음)"; },
+      toastConfirm: "Part 1 응답을 확정하고 Part 2로 넘어가 주세요",
+      toastAll: function (left, q) { return "설문을 완성해 주세요 (" + left + "문항 남음, " + q + "부터)"; },
+      pdfMaking: "PDF를 만드는 중입니다…", pdfDone: "PDF를 저장했습니다", pdfFail: "PDF를 만들지 못했습니다. 인터넷 연결을 확인해 주세요.", pdfDeclined: "PDF 저장을 취소했습니다", printViaPdf: "이 화면에서는 인쇄 창을 열 수 없어 PDF로 저장합니다. 내려받은 PDF를 열어 인쇄해 주세요.", pdfFile: "신뢰방정식_자가진단_결과",
+      gateLocked: "Part 1 응답이 확정되었습니다. 이제 Part 2에 답해 주세요.",
+      gateCount: function (n, tot) { return "Part 1의 16문항에 모두 답하면 Part 2가 열립니다. 현재 <b>" + n + " / " + tot + "</b>문항 응답."; },
+      gateReady: "Part 1에 모두 답했습니다. <b>확정하면 Part 1 응답은 고칠 수 없습니다.</b> 지금의 실제 모습에 맞게 답했는지 한 번 더 살펴본 뒤 넘어가세요.",
+      progress: function (tot, n) { return tot + "문항 중 " + n + "문항 응답"; },
+      resultTitle: function (name) { return (name ? name + " 님의 " : "") + "신뢰 지수 결과"; },
+      date: function (dt) { return "진단일 " + dt.getFullYear() + "." + String(dt.getMonth() + 1).padStart(2, "0") + "." + String(dt.getDate()).padStart(2, "0"); },
+      fD: "실제 행동 기준 T", fK: "인식 기준 T (아는 만큼 행동한다면)",
+      kTotal: function (n) { return "상황 판단 " + n + " / 12 정답"; },
+      gradeSub: function (g) { return g.en + " · " + g.range; },
+      barD: "행동", barK: "인식", lowerBetter: " · 낮을수록 좋음",
+      tileTD: "행동 기준 T", tileTDsub: "신뢰 단계 판정", tileTK: "인식 기준 T",
+      tileGap: function (s) { return "격차 " + s; },
+      tileStrong: "가장 강한 행동", tileWeak: "가장 약한 행동",
+      gradeLabel: function (g) { return "신뢰 단계 · " + g.label + " (" + g.en + ")"; },
+      th: ["요소", "행동", "수준", "인식", "앎-행동 유형", "고객의 내면 질문", "나의 현재 모습"],
+      profileLabel: function (l) { return "신뢰 프로필 · " + l; },
+      axDH: "행동 높음", axDL: "행동 낮음", axKL: "인식 낮음", axKH: "인식 높음",
+      level: { strong: "강점", mid: "보통", weak: "개선 필요", sStrong: "강점 (낮음)", sWeak: "개선 필요 (높음)" },
+      gapHas: function (list) { return "알고 있지만 행동으로 이어지지 않는 요소가 있습니다: <b>" + list + "</b>. 이 요소들은 교육을 더 받는 것보다 실행 장치를 만드는 것이 해법입니다. "; },
+      gapBasic: function (list) { return "앎-행동 격차가 큰 요소는 없지만, 원리 이해와 행동이 함께 낮은 요소(" + list + ")가 있습니다. "; },
+      gapNone: "아는 것과 하는 것이 대체로 일치합니다. ",
+      tGapPos: function (tk, td, g) { return "인식 기준 T(" + tk + ")가 실제 행동 기준 T(" + td + ")보다 " + g + " 높습니다. 이 차이만큼이 '이미 알고 있어서 바로 꺼내 쓸 수 있는' 신뢰입니다."; },
+      tGapNeg: function (g) { return "실제 행동 기준 T가 인식 기준 T보다 " + g + " 높습니다. 행동이 원리보다 앞서 있으니, 원리를 정리하면 더 일관되게 유지할 수 있습니다."; },
+      tGapSmall: function (g) { return "두 T의 차이는 " + g + "로 크지 않습니다."; },
+      levMax: "C·R·I는 최고점, S는 최저점입니다. 자기평가로는 더 올라갈 여지가 없으므로, 이제는 상사·고객의 평가와 비교해 자기 인식의 정확도를 확인할 차례입니다.",
+      levSMin: function (k, n, g) { return "S가 이미 최저(1.0)입니다. 이제 T를 올리는 길은 분자, 특히 가장 낮은 " + k + "(" + n + ")를 키우는 것입니다. 분자 1점 증가 시 T는 +" + g + " 오릅니다."; },
+      levBase: function (gs, gn) { return "S를 1점 낮추면 T가 <b>+" + gs + "</b>, 분자(C+R+I)를 1점 높이면 <b>+" + gn + "</b> 오릅니다. "; },
+      levDen: function (r) { return "지금은 분모를 줄이는 것이 약 " + r + "배 효과적입니다. 새로운 역량을 쌓기 전에 나를 내려놓는 것, 곧 고객 앞에서 내 이익·불안이 드러나는 순간을 줄이는 것이 먼저입니다."; },
+      levNum: function (k, n) { return "지금은 분자를 키우는 쪽이 더 효과적입니다. 가장 낮은 " + k + "(" + n + ")부터 끌어올리세요."; },
+      levBoth: function (k, n) { return "분모와 분자의 효과가 비슷합니다. 가장 낮은 " + k + "(" + n + ")와 S를 함께 다루세요."; },
+      nowLbl: "지금: ", dirLbl: "바꿀 방향: ",
+      reviewAll: "12개 상황 판단 문항 모두 신뢰 원리에 맞게 답했습니다. 이제 과제는 아는 것을 매 미팅에서 일관되게 실행하는 것입니다.",
+      reviewSome: function (n) { return n + "개 문항에서 신뢰 원리와 다른 대응을 골랐습니다. 고른 대응에도 나름의 이유가 있지만, 신뢰 방정식에 비추어 보면 차이가 생기는 장면들입니다."; },
+      reviewGood: "신뢰를 높이는 대응: ",
+      hGap: "앎-행동 격차", hLever: "분모의 지렛대 효과", hElGap: "요소 간 격차", hTop: "가장 잘하고 있는 행동", hBot: "가장 먼저 바꿀 행동", hReview: "다시 볼 상황 판단",
+      elGap: function (sk, sn, wk, wn, d) { return "행동 기준으로 가장 강한 " + sk + "(" + sn + ")와 가장 약한 " + wk + "(" + wn + ")의 차이는 <b>" + d + "점</b>입니다. "; },
+      elGapBig: "격차가 커서, 고객은 당신의 한 면만 신뢰하고 있을 가능성이 큽니다. 약한 요소가 신뢰 전체의 천장이 됩니다.",
+      elGapMid: "뚜렷한 강약이 있습니다. 강점을 지렛대로 약한 요소를 보완하는 전략이 유효합니다.",
+      elGapSmall: "요소들이 비교적 고르게 형성되어 있습니다.",
+      noStrong: "아직 '강점' 수준에 이른 요소는 없지만, 상대적으로 가장 강한 요소를 먼저 키우는 것이 출발점입니다.",
+      blockScore: function (k, n, s) { return k + " " + n + " · 행동 " + s + "점"; },
+      allStrong: "모든 요소가 행동에서 강점 수준입니다. 상대적으로 가장 낮은 요소를 다듬어 균형을 유지하세요.",
+      prio: function (i) { return "우선순위 " + i + " · "; },
+      howGap: "아는 것을 행동으로 바꾸는 장치부터 만드세요. 아래 항목 중 하나를 이번 주 모든 미팅의 체크리스트에 넣는 것이 시작입니다.",
+      howBasic: "먼저 '왜' 그렇게 해야 하는지를 이해하세요. '다시 볼 상황 판단'의 해설을 읽은 뒤, 아래 항목 중 가장 쉬운 하나부터 실천하세요.",
+      wk1: ["1주차 · 현재 모습 관찰", "최근 고객 미팅 3건을 떠올리며 '가장 먼저 바꿀 행동' 두 가지가 실제로 어떤 장면에서 나타났는지 적어 보세요. 고칠 행동을 구체적인 장면으로 아는 것이 출발점입니다."],
+      wk2: function (k, n, q) { return "2~3주차 · " + k + " " + n + " 집중 개선 (" + q + ")"; },
+      wk3Review: function (n) { return ["3주차 · 상황 판단 다시 보기", "'다시 볼 상황 판단'의 " + n + "개 장면을 읽고, 이번 주 실제 고객 미팅에서 비슷한 장면이 나오면 신뢰를 높이는 대응을 의식적으로 시도해 보세요. "]; },
+      wk3Alt: function (k, n) { return "3주차 · " + k + " " + n + " 보완"; },
+      wk4: function (k, n) { return "4주차 · " + k + " " + n + " 강점 활용 + 재진단"; },
+      wk4Tail: " 주말에는 이 진단을 다시 하고, 행동 기준 T와 앎-행동 격차의 변화를 비교해 보세요.",
+      rpHead: function (name) { return "[신뢰 방정식 자가진단 결과]" + (name ? " " + name : ""); },
+      rpTD: "행동 기준 T = ", rpTK: "인식 기준 T = ",
+      rpK: function (n) { return " · 상황 판단 " + n + "/12"; },
+      rpEl: function (k, n, d, lv, kc, q) { return "- " + k + " " + n + ": 행동 " + d + " (" + lv + "), 인식 " + kc + "/3, " + q; },
+      rpProfile: "신뢰 프로필: ", rpFix: "우선 개선 요소: ", rpUse: "강점 활용 요소: "
+    },
+    EL: {
+      C: {
+        name: "신용", sub: "Credibility", meaning: "말의 정확성과 전문성", speed: "비교적 빠름",
+        question: "이 사람 말을 믿어도 되는가",
+        levelText: {
+          strong: "고객은 당신의 말과 전문성을 믿습니다. 첫 미팅에서 빠르게 대화의 주도권을 잡을 수 있는 자산입니다.",
+          mid: "기본적인 전문성은 인정받지만, 고객이 '이 분야라면 이 사람에게 먼저 묻겠다'고 느낄 정도는 아닙니다.",
+          weak: "고객이 당신의 말을 한 번 더 확인하고 싶어 할 가능성이 큽니다. 다른 요소를 쌓기 전에 말의 근거부터 단단히 할 필요가 있습니다."
+        },
+        use: [
+          "핵심 고객의 산업 이슈를 1페이지 브리프로 정리해 정기적으로 공유하세요. '정보를 주는 사람'에서 '관점을 주는 사람'으로 위치가 바뀝니다.",
+          "다른 회사 사례와 업계 동향을 고객의 의사결정 기준(비용·리스크·성장)에 연결해 설명하세요.",
+          "전문적인 조언 뒤에는 반드시 '언제까지 무엇을 확인해 드리겠다'는 후속 약속을 붙이세요. 신용이 신뢰성(R)으로 이어집니다."
+        ],
+        caution: "주의: 전문성을 보여주려는 마음이 강해지면 자기중심성(S)이 올라갑니다. 많이 아는 것보다 고객에게 맞게 말하는 것이 신용입니다.",
+        fix: [
+          "핵심 고객 3곳의 사업보고서·IR 자료·업계 리포트를 읽고, 고객이 올해 풀어야 할 과제 3가지를 직접 정리해 보세요.",
+          "제안서와 미팅 발언의 주요 주장마다 근거(데이터·사례·출처)를 하나씩 붙이는 습관을 들이세요.",
+          "모르는 질문에는 \"정확히 확인해서 ○일까지 답변드리겠습니다\"라고 말하세요. 정직하게 모른다고 하는 것이 신용을 만듭니다.",
+          "우리 제품이 맞지 않는 상황과 한계를 먼저 말해 보세요. 한계를 말하는 사람의 장점 설명이 더 믿을 만하게 들립니다."
+        ]
+      },
+      R: {
+        name: "신뢰성", sub: "Reliability", meaning: "약속을 지킨 누적 경험", speed: "시간이 필요함",
+        question: "이 사람은 한다고 한 것을 하는가",
+        levelText: {
+          strong: "고객은 당신이 말한 것은 반드시 한다고 믿습니다. 시간이 쌓아준 자산이라 쉽게 무너지지 않습니다.",
+          mid: "대체로 약속을 지키지만, 작은 약속이나 계약 이후 실행 관리에서 빈틈이 보일 수 있습니다.",
+          weak: "고객이 당신의 약속을 따로 챙기거나 확인해야 한다고 느낄 수 있습니다. 신뢰성은 큰 약속보다 작은 약속에서 먼저 무너집니다."
+        },
+        use: [
+          "약속 이행 현황(언제 무엇을 약속했고 어떻게 지켰는지)을 분기마다 고객과 함께 돌아보세요. 보이지 않던 신뢰가 눈에 보이는 성과가 됩니다.",
+          "규모가 크거나 리스크가 높은 제안에서 '지금까지 약속을 지켜온 방식'을 근거로 제시하세요.",
+          "쌓인 신뢰를 바탕으로 고객사 내 다른 부서나 의사결정자를 소개해 달라고 요청해 보세요."
+        ],
+        caution: "",
+        fix: [
+          "모든 미팅 후 24시간 안에 '합의 사항·담당·기한'을 요약한 메일을 보내세요. 약속이 기록되면 지키게 됩니다.",
+          "약속의 개수를 줄이고 기한을 구체적으로 정하세요. \"빨리 보내드릴게요\" 대신 \"목요일 오후 3시까지 보내드리겠습니다\".",
+          "지키기 어려운 약속은 기한 전에 먼저 알리고 대안을 제시하세요. 늦어지는 것보다 말없이 늦어지는 것이 신뢰를 깎습니다.",
+          "연락 주기와 보고 형식을 정례화해 고객이 당신의 움직임을 예측할 수 있게 하세요."
+        ]
+      },
+      I: {
+        name: "친밀감", sub: "Intimacy", meaning: "민감한 이야기를 해도 안전하다는 느낌", speed: "가장 어렵고 가장 강력",
+        question: "이 사람에게 속내를 말해도 되는가",
+        levelText: {
+          strong: "고객이 공식 자리에서 하지 않는 이야기를 당신에게 합니다. 경쟁사가 가장 따라 하기 어려운, 가장 강력한 신뢰 자산입니다.",
+          mid: "업무적으로는 편한 관계지만, 고객이 내부 사정이나 개인적 고민까지 털어놓는 단계에는 이르지 않았습니다.",
+          weak: "고객과의 대화가 공식적인 업무 이야기에 머물러 있을 가능성이 큽니다. 고객의 진짜 의사결정 기준을 놓칠 위험이 있습니다."
+        },
+        use: [
+          "고객이 들려주는 내부 사정을 통해 숨은 의사결정 기준과 이해관계자 지도를 그려 보세요.",
+          "공식 RFP가 나오기 전, 고객이 문제를 정의하는 단계에 함께 참여하도록 제안하세요.",
+          "예산 변화·조직 개편 같은 민감한 신호를 조기에 공유받는 관계를 리스크 관리에 활용하세요."
+        ],
+        caution: "주의: 친밀감을 거래에 이용한다고 느끼는 순간 한 번에 무너집니다. 들은 이야기는 고객을 돕는 데만 쓰세요.",
+        fix: [
+          "업무 질문에 한 가지를 더하세요: \"이 프로젝트가 잘되면 담당자님께는 어떤 의미가 있나요?\" 고객 개인의 성과 기준과 압박을 이해하는 질문입니다.",
+          "적절한 범위에서 나의 실패 경험이나 고민을 먼저 꺼내 보세요. 먼저 마음을 여는 사람에게 상대도 마음을 엽니다.",
+          "들은 민감한 정보는 철저히 지키고, 그 사실을 행동으로 보여주세요. 비밀 유지는 친밀감의 바닥입니다.",
+          "고객이 실수나 약점을 이야기할 때 평가하지 말고 \"그럼 어떻게 하면 좋을지 같이 보시죠\"로 받으세요."
+        ]
+      },
+      S: {
+        name: "자기중심성", sub: "Self-orientation", meaning: "내 이익·체면·불안에 집중하는 정도", speed: "한 순간에 드러남",
+        question: "이 사람은 누구를 위해 일하는가",
+        levelText: {
+          strong: "고객은 당신이 자신을 위해 일한다고 느낍니다. 분모가 작기 때문에 C·R·I가 가진 힘이 그대로, 혹은 더 크게 발휘됩니다.",
+          mid: "대체로 고객 중심이지만, 실적 압박이나 설명 욕구가 대화 중에 드러나는 순간이 있습니다. 분모이기 때문에 작은 개선도 T를 크게 올립니다.",
+          weak: "고객이 '이 사람은 결국 자기 실적을 위해 움직인다'고 느낄 가능성이 큽니다. C·R·I를 아무리 쌓아도 분모가 크면 신뢰가 나눠져 버립니다."
+        },
+        use: [
+          "\"이 경우에는 저희보다 다른 방법이 낫습니다\"처럼 고객 이익을 우선하는 판단을 행동으로 보여주세요. 단기 매출보다 큰 장기 신뢰가 됩니다.",
+          "고객 내부에서 당신을 대변해 줄 챔피언을 키우세요. '이 사람은 우리 편'이라는 인식이 가장 강력한 추천이 됩니다.",
+          "고객 중심 대화 방식을 팀원 코칭에 활용하세요. 실제 미팅 장면을 함께 돌아보는 것이 가장 효과적입니다."
+        ],
+        caution: "",
+        fix: [
+          "미팅에서 '고객이 말하는 시간 60% 이상'을 목표로 정하고, 미팅 후 스스로 점검해 보세요.",
+          "해결책을 말하기 전에 \"제가 이해한 내용을 정리해 보면…\"으로 고객의 문제를 먼저 요약하는 단계를 넣으세요.",
+          "실적 마감 일정을 고객의 구매 일정에 떠넘기지 마세요. 계획은 고객의 구매 프로세스를 기준으로 세웁니다.",
+          "우리에게 맞지 않는 기회를 정중히 사양하는 나만의 기준을 정해 두세요. 거절할 수 있는 사람의 제안이 더 믿을 만합니다."
+        ]
+      }
+    },
+    QUAD: {
+      embodied:  { label: "체화", desc: "원리를 알고, 아는 대로 행동하고 있습니다. 이 요소는 다른 사람을 코칭할 수 있는 수준입니다." },
+      gap:       { label: "앎-행동 격차", desc: "무엇이 옳은지는 알고 있지만 실제 행동으로 이어지지 않고 있습니다. 더 배우는 것보다 실행 장치(습관, 체크리스트, 동료 피드백)가 필요합니다." },
+      intuitive: { label: "직관형", desc: "원리를 의식하지 않아도 행동은 잘하고 있습니다. 왜 효과적인지 원리로 정리하면 압박 상황에서도 흔들리지 않고, 후배에게도 전할 수 있습니다." },
+      basic:     { label: "기초 학습 필요", desc: "원리 이해와 실제 행동 모두 보강이 필요합니다. 먼저 왜 그런지를 이해하고, 작은 행동 하나부터 시작하세요." }
+    },
+    // Part 1: 행동 (강제선택). v5 수정: S4 (교수님 결정 2026-12-01)
+    DO: {
+      C1: { a: "미팅 준비 시간의 대부분을 고객사 공시·기사·조직 변화를 읽는 데 쓴다. 고객이 이미 아는 이야기를 내게서 다시 듣게 하고 싶지 않다.", b: "미팅 준비 시간의 대부분을 제안 자료를 고객 유형에 맞게 다듬는 데 쓴다. 고객사 사정은 미팅에서 직접 듣는 것이 가장 정확하다." },
+      C2: { a: "확신이 80% 정도인 질문도 그 자리에서 답하고, 틀린 부분은 나중에 바로잡는다. 정정 메일을 보낸 적이 몇 번 있다.", b: "확신이 80% 정도인 질문은 그 자리에서 방향만 말하고, 확인한 답은 따로 보낸다. 그사이 고객이 답답해한 적이 있다." },
+      C3: { a: "제안서의 효과 수치는 고객사 데이터로 직접 계산해 넣는다. 고객이 자기 숫자로 판단할 수 있어야 한다.", b: "제안서의 효과 수치는 검증된 업계 평균과 유사 고객사 실적을 쓴다. 고객이 \"우리 회사와는 사정이 다르다\"고 한 적이 있다." },
+      C4: { a: "제품의 한계는 고객이 물으면 정확하게 답한다. 묻지 않은 약점을 먼저 꺼내면 고객의 판단 기준이 흐려진다.", b: "제품의 한계는 고객이 묻기 전에 먼저 꺼낸다. 나중에 알게 되면 앞서 한 말까지 의심받는다. 그 때문에 검토에서 빠진 적도 있다." },
+      R1: { a: "미팅 후 합의 사항을 짧게라도 문서로 정리해 보낸다. 기억은 사람마다 다르게 남는다.", b: "가까운 고객에게는 정리 메일 대신 전화나 메신저로 가볍게 확인한다. 나중에 서로 기억이 달라 다시 맞춘 적이 있다." },
+      R2: { a: "고객의 급한 요청에는 일단 \"해 보겠습니다\"라고 답하고 방법을 찾는다. 대부분은 실제로 해냈다.", b: "고객의 급한 요청이라도 가능 여부를 확인하기 전에는 기한을 말하지 않는다. 확인에는 보통 반나절이면 된다." },
+      R3: { a: "약속이 늦어질 조짐이 보이면 확정 전이라도 가능성을 먼저 알린다. 결국 제때 끝나서 괜히 걱정을 끼친 적도 있다.", b: "약속이 늦어질 조짐이 보여도 확정되기 전에는 알리지 않는다. 확정 후 알렸을 때 고객이 \"왜 이제 말하냐\"고 한 적이 있다." },
+      R4: { a: "계약 후 실행은 전문 조직에 맡기고, 나는 고객이 부를 때 바로 달려가는 역할을 한다. 역할이 분명해야 고객도 혼선이 없다.", b: "계약 후 첫 몇 달은 고객이 부르지 않아도 실행 상황을 직접 확인한다. 그만큼 신규 영업 시간이 줄어든다." },
+      I1: { a: "미팅은 의제 중심으로 짧고 밀도 있게 진행한다. 의제 밖 이야기를 할 시간은 거의 남지 않는다.", b: "의제를 시작하기 전에, 고객이 요즘 무엇에 쫓기고 있는지 묻는 데 시간을 쓴다. 의제를 다 못 다룬 적이 있다." },
+      I2: { a: "고객 담당자에게 이 건이 본인의 평가나 업무에 어떤 영향을 주는지 물어본다. 질문을 받고 잠시 당황한 담당자도 있었다.", b: "담당자 개인의 평가 같은 이야기는 회사 대 회사 관계에서는 묻지 않는다. 담당자를 곤란하게 만들 수 있는 질문이다." },
+      I3: { a: "예산 문제나 내부 반대 같은 이야기는 고객이 먼저 꺼낼 때까지 기다린다. 때가 되면 고객이 먼저 말해 준다.", b: "예산 문제나 내부 반대 같은 이야기도 필요하면 내가 먼저 꺼낸다. 미리 알아야 대비할 수 있다." },
+      I4: { a: "내가 실패했던 프로젝트나 실수한 경험도 필요하면 고객에게 이야기한다. 같은 실수를 고객은 피하게 하고 싶다.", b: "고객 앞에서는 늘 확신 있는 모습을 유지한다. 고객은 불안을 덜어 줄 사람을 원한다. 다만 고객과 거리가 느껴질 때가 있다." },
+      S1: { a: "고객의 고민을 듣다가 우리가 해결할 수 있는 부분이 보이면, 대화 흐름이 끊기기 전에 바로 짚어 준다. 고객이 해법을 빨리 알수록 좋다.", b: "우리가 해결할 수 있는 부분이 보여도, 그 미팅에서는 제품 이야기를 꺼내지 않을 때가 있다. 그사이 경쟁사가 먼저 제안한 적도 있다." },
+      S2: { a: "분기 말에는 고객에게도 실제 혜택이 있는 조기 결정 조건을 만들어 제안한다. 조건을 받은 고객이 \"마감 때문이냐\"고 물은 적이 있다.", b: "분기 말에도 고객의 결재 일정을 앞당기자고 하지 않는다. 고객의 일정은 고객이 가장 잘 안다." },
+      S3: { a: "우리 제품이 최선이 아닌 경우, 다른 회사 제품이나 다른 방법을 권한다. 그 뒤로 그 고객과 거래가 끊긴 적도 있다.", b: "우리 제품이 최선이 아닌 경우에도, 내가 가장 잘 아는 우리 제품을 보완해서 제안한다. 보완 과정에서 고객이 예상보다 고생한 적이 있다." },
+      S4: { a: "미팅이 끝나기 전에 내가 생각한 다음 단계(데모, 제안 일정)를 제안하고 그 자리에서 확정을 요청한다. 다음 단계 없이 끝난 미팅은 고객의 시간도 낭비한 것이다.", b: "미팅이 끝나기 전에 고객 내부에서 다음에 무엇이 일어나야 하는지 묻고, 그에 맞춰 다음 단계를 함께 정한다. 고객의 결정 과정에 맞아야 다음 단계도 의미가 있다." }
+    },
+    // Part 2: 인식 (상황 판단). v5 수정: C2(A·해설), R3(상황), S2(B)
+    KN: {
+      C1: { sit: "첫 미팅에서 고객이 \"업계에서는 요즘 다들 어떻게 하나요?\"라고 묻는다. 실제로 우리 방식은 업계에서 가장 많이 쓰이는 방식 중 하나다.",
+        a: "업계에서 쓰이는 방식별 도입 비율을 보여 주고, 우리 방식이 잘 맞지 않는 회사 유형도 그 자리에서 짚는다.",
+        b: "답하기 전에 고객사가 지금 어떤 방식을 쓰고 있는지 먼저 묻고, 그 상황에 맞는 사례를 골라 이야기한다.",
+        why: "고객을 알고 답하려는 질문이라도, 직접 물은 것에 질문으로 되받으면 고객은 '답을 고르고 있다'고 느낍니다. 물은 것에 그대로 답하고 우리 방식이 맞지 않는 경우까지 말할 때 신용이 생깁니다. 고객 사정은 답한 다음에 물어도 늦지 않습니다." },
+      C2: { sit: "고객 임원이 참석한 미팅에서 기술 질문이 나왔다. 답은 70% 정도 확신한다. 동석한 엔지니어는 없고, 평소 연락은 실무 담당자를 통해서 한다.",
+        a: "확신하는 범위까지 답하고 세부 수치는 확인이 필요하다고 밝힌 뒤, 확인한 수치는 평소처럼 실무 담당자에게 보내고 임원께 전할지는 담당자에게 맡긴다.",
+        b: "확신하는 범위까지 답하고 세부 수치는 확인이 필요하다고 밝힌 뒤, 확인한 수치를 실무 담당자에게 보내면서 임원께 전달할 정리본을 함께 붙인다.",
+        why: "두 대응 모두 그 자리에서 아는 것의 경계를 밝혔습니다. 차이는 확인한 답이 누구에게 닿는가입니다. 임원은 그 자리에서 들은 미완성 답을 기억하는데, 전달을 담당자에게 맡기면 답이 임원에게 닿을지는 알 수 없고, 닿지 않으면 임원에게는 부정확한 인상이 남습니다. 담당자를 건너뛰지 않으면서도 질문한 사람에게 답이 닿게 해야 신용이 완성됩니다." },
+      C3: { sit: "고객이 경쟁사가 특정 기능에서 앞선다는 이야기를 꺼냈다. 실제로 그 기능은 경쟁사가 낫지만, 고객 업무에서는 비중이 낮다고 판단된다.",
+        a: "경쟁사가 그 기능에서는 앞선다고 먼저 말하고, 이어서 그 기능이 고객 업무에서 차지하는 비중을 데이터로 보여 준다.",
+        b: "그 기능이 고객 업무에서 차지하는 비중을 데이터로 먼저 보여 주고, 이어서 경쟁사가 그 기능에서는 앞선다고 덧붙인다.",
+        why: "두 대응은 같은 내용을 순서만 바꿨습니다. 데이터를 먼저 꺼내면 뒤에 붙는 인정은 마지못한 양보로 들리고, 고객은 '피한다'고 느낍니다. 먼저 인정하면 같은 데이터가 반론이 아니라 판단을 돕는 정보로 들립니다." },
+      R1: { sit: "중요한 고객이 다음 주 금요일까지 견적을 요청했다. 내부적으로는 2주가 걸리는 일이다. 경쟁사는 이미 견적을 냈다고 한다.",
+        a: "금요일에 맞추겠다고 답하고 바로 내부 일정 조정을 시작한다. 어려워지면 수요일까지는 미리 알리겠다고 덧붙인다.",
+        b: "금요일에는 개략 견적을, 정식 견적은 2주 뒤에 드리겠다고 처음부터 나눠서 약속한다. 개략 견적에는 정식 견적에서 달라질 수 있는 항목을 표시한다.",
+        why: "수요일 사전 통보까지 약속하면 안전해 보이지만, 그것은 지키지 못할 가능성을 알면서 한 약속입니다. 경쟁 압박 속에서도 지킬 수 있는 단위로 나눠 약속할 때 신뢰성이 쌓입니다. 고객은 약속의 크기보다 약속과 결과가 일치한 경험을 기억합니다." },
+      R2: { sit: "새 고객과 거래를 시작한 첫 3개월이다. 영업 시간은 한정되어 있다.",
+        a: "고객이 요청한 자료와 회신을 하루도 늦지 않게 처리하는 데 시간을 우선 배분한다.",
+        b: "고객 경영진이 체감할 수 있는 첫 성과 사례를 빨리 만드는 데 시간을 우선 배분한다.",
+        why: "큰 성과는 인상을 남기지만, 신뢰성은 작은 약속을 반복해서 지킨 경험에서 만들어집니다. 초기 3개월에 고객이 확인하는 것은 '이 사람은 예측 가능한가'입니다." },
+      R3: { sit: "지난 미팅에서 고객이 지나가듯 요청한 참고 자료를 '다음 주 화요일까지 보내 드리겠다'고 했다. 그 뒤로 고객은 그 자료를 다시 언급하지 않았고, 준비에는 하루가 걸린다. 고객이 그 자료를 내부 보고에 쓸지는 알 수 없다.",
+        a: "따로 묻지 않고 약속한 화요일에 자료를 보낸다. 고객이 잊었더라도 내가 먼저 하겠다고 한 일이고, 필요 없어졌다면 받은 뒤에 고객이 그렇게 말할 것이다.",
+        b: "화요일 전에 그 자료가 아직 필요하신지 먼저 확인하고, 필요하다고 하면 보낸다. 쓰지 않을 자료로 고객의 시간을 뺏고 싶지 않다.",
+        why: "필요한지 먼저 묻는 것은 배려처럼 보이지만, 약속을 지킬지 말지를 고객에게 다시 판단하게 만듭니다. 약속한 날 그대로 보내면 고객은 '이 사람은 말한 것은 한다'는 경험을 하나 더 얻습니다. 신뢰성은 이렇게 아무도 챙기지 않는 작은 약속에서 쌓입니다." },
+      I1: { sit: "고객 담당자가 \"솔직히 이 건은 위에서 밀어붙이는 거라, 저도 확신이 없어요\"라고 말한다.",
+        a: "\"그런 상황이면 담당자님이 가장 곤란해지는 지점은 어디인가요?\"라고 묻는다.",
+        b: "\"그럼 윗분들을 설득하실 수 있게 성공 사례와 ROI 자료를 정리해 드리겠습니다\"라며 돕겠다고 한다.",
+        why: "자료를 주겠다는 제안은 친절해 보이지만, 확신이 없다는 담당자의 말을 '설득 자료가 필요하다'로 바꿔 듣고 거래로 돌아간 것입니다. 그 사람의 처지를 묻는 순간 친밀감이 생깁니다." },
+      I2: { sit: "고객 담당자가 사적인 자리에서 자기 상사와의 갈등을 털어놓았다. 다음 주에 그 상사가 참석하는 미팅이 있다.",
+        a: "상사의 우려를 미리 반영한 자료를 준비하되, 그 이야기를 들었다는 내색은 하지 않는다. 담당자가 부담스럽지 않게 그 일은 다시 꺼내지 않는다.",
+        b: "미팅 전에 담당자에게 지난번에 들은 상황을 자료에 반영해도 될지, 반영한다면 어디까지 할지 확인한다. 반영하지 말라고 하면 그 이야기는 자료에서 완전히 뺀다.",
+        why: "내색하지 않고 조용히 돕는 것은 배려처럼 보이지만, 들은 이야기를 본인과 상의 없이 쓴 것입니다. 상사가 '어떻게 알았지'라고 느끼는 순간 담당자는 노출됩니다. 친밀감은 들은 이야기의 쓰임을 말한 사람이 정하게 할 때 지켜집니다." },
+      I3: { sit: "핵심 고객 담당자와 더 가까운 관계를 만들고 싶다. 담당자는 업무 외 자리를 즐기는 편이다.",
+        a: "담당자가 좋아하는 식사나 운동 자리를 정기적으로 만들어, 담당자의 이야기를 편하게 들을 시간을 늘린다.",
+        b: "업무 미팅에서 이 프로젝트에 대해 내가 걱정하는 부분과 아직 확신이 없는 부분을 먼저 털어놓는다.",
+        why: "업무 외 자리는 호감을 만들지만, 친밀감은 민감한 이야기를 해도 안전하다는 경험에서 생기고, 그 경험은 대개 한쪽이 먼저 위험을 감수할 때 시작됩니다. 내가 확신 없는 부분까지 먼저 꺼내면 상대도 같은 깊이로 답할 수 있게 됩니다. 자리가 편하다고 속내가 나오지는 않습니다." },
+      S1: { sit: "고객이 \"그래서 저희 문제에 이 제품이 맞는지, 아닌지만 말씀해 주세요\"라고 묻는다. 아직 고객 상황을 다 파악하지는 못했다.",
+        a: "지금까지 들은 범위에서 맞는 부분과 맞지 않을 수 있는 부분을 바로 말하고, 판단이 달라질 수 있는 조건을 덧붙인다.",
+        b: "섣부른 답은 오히려 고객에게 손해가 될 수 있으므로, 두세 가지만 더 여쭤본 뒤 답하겠다고 한다.",
+        why: "고객이 답을 요구하는데 질문을 이어 가면, 고객을 위한 이유가 붙어도 '내 진행 순서대로 하겠다'는 신호가 됩니다. 자기중심성은 말을 많이 하는 데서만이 아니라 대화를 내 방식대로 끌고 가려는 데서도 드러납니다." },
+      S2: { sit: "분기 목표까지 한 건이 남았다. 고객은 다음 분기 예산으로 검토 중인데, 이번 분기에 결정하면 고객도 15% 할인을 받을 수 있다.",
+        a: "할인을 받는 경우와 다음 분기에 결정하는 경우의 비용을 나란히 계산해 보여 주고, 결정은 고객에게 맡긴다.",
+        b: "할인 조건을 알리면서, 이번 분기 목표와도 맞물린 제안이라는 점을 숨기지 않고 함께 말한다.",
+        why: "비교표를 주고 결정을 맡기는 것은 공정해 보이지만, 고객은 분기 말에 온 제안이라는 것을 이미 알고 있습니다. 감춘 의도는 고객이 짐작하는 순간 더 크게 보입니다. 내 사정을 먼저 밝히면 고객은 의도를 짐작할 필요 없이 조건 자체로 판단할 수 있고, 그만큼 자기중심성이 낮게 느껴집니다." },
+      S3: { sit: "고객사 미팅에 우리 회사 임원이 함께 간다. 고객 쪽에서도 경영진이 나온다.",
+        a: "임원이 고객 업계에서 보이는 변화와 그것이 고객사에 줄 영향을 짧게 이야기하고, 나머지 시간은 고객 경영진의 반응을 따라가도록 사전에 맞춘다.",
+        b: "임원이 우리 회사의 중장기 전략과 투자 계획을 소개해, 고객 경영진이 장기 파트너로 판단할 근거를 충분히 드리도록 준비한다.",
+        why: "장기 파트너로 판단할 근거를 드린다는 이유가 붙어도, 시간이 우리 회사 이야기로 채워지면 자기중심성이 조직 차원에서 드러납니다. 말하는 쪽이 우리여도 주제가 고객의 미래이면 고객은 '우리를 위해 준비해 왔다'고 느낍니다." }
+    },
+    GRADES: [
+      { label: "신뢰받는 조언자", en: "Trusted Advisor", range: "T 7.0 이상",
+        text: "고객이 문제를 처음 인식했을 때 가장 먼저 연락하는 사람에 가깝습니다. 가격 비교보다 관점과 조언으로 선택받는 단계입니다. 이제 과제는 개인의 신뢰를 팀과 고객사 내부로 넓혀, 담당자가 바뀌어도 유지되는 조직 차원의 신뢰로 만드는 것입니다." },
+      { label: "신뢰 파트너", en: "Trusted Partner", range: "T 4.0 ~ 6.99",
+        text: "고객이 당신을 믿고 협력하지만, 아직 전략적 고민을 가장 먼저 꺼내는 대상은 아닙니다. 가장 약한 요소 하나를 집중적으로 끌어올리면 '조언자' 단계로 넘어갈 수 있는 위치입니다." },
+      { label: "거래 관계", en: "Transactional", range: "T 2.0 ~ 3.99",
+        text: "고객은 당신을 필요할 때 연락하는 공급자로 보고 있을 가능성이 큽니다. 이 단계에서는 비교 견적과 가격 협상이 관계를 주도합니다. 분모(S)를 낮추는 것이 가장 빠른 탈출구입니다." },
+      { label: "신뢰 위험", en: "Trust at Risk", range: "T 2.0 미만",
+        text: "고객이 당신의 의도를 의심하거나, 말과 행동 사이의 간극을 느끼고 있을 수 있습니다. 새로운 제안보다 먼저 자기중심성(S)을 점검하고, 작은 약속을 확실히 지키는 것부터 다시 시작해야 합니다." }
+    ],
+    PROFILE: {
+      balanced: { label: "균형 잡힌 조언자형", text: "신용·신뢰성·친밀감이 행동에서 고르게 높습니다. 고객은 당신의 말을 믿고, 약속을 믿고, 속내까지 털어놓습니다. 이 균형은 경쟁사가 쉽게 따라 하기 어려운 차별점입니다." },
+      foundation: { label: "기초 다지기형", text: "세 요소가 모두 낮은 수준에서 비슷하게 머물러 있습니다. 고객과의 관계가 아직 업무적 거래에 가깝다는 신호입니다. 오늘 할 수 있는 작은 약속 하나를 정확히 지키는 것(R)과 고객의 말을 끝까지 듣는 것(S)부터 시작하세요." },
+      even: { label: "고른 성장형", text: "세 요소가 비슷한 수준에 머물러 있어 뚜렷한 무기도, 뚜렷한 약점도 없습니다. 한 요소를 의도적으로 '대표 강점'으로 키우면 고객이 당신을 기억하는 이유가 생깁니다." },
+      C: { label: "전문가형", text: "고객은 당신의 지식과 판단을 신뢰합니다. 다만 신뢰가 '말'에 집중되어 있어, 약속 이행의 누적(R)이나 속내를 나누는 관계(I)로 이어지지 않으면 '아는 것은 많은 영업사원'에 머물 수 있습니다." },
+      R: { label: "실행가형", text: "고객은 당신이 한다고 한 것은 반드시 한다고 믿습니다. 이 신뢰를 관점 제시(C)와 깊은 대화(I)로 확장하면, '믿을 만한 공급자'에서 '함께 고민하는 조언자'로 올라설 수 있습니다." },
+      I: { label: "관계형", text: "고객은 당신에게 마음을 열고 내부 사정을 이야기합니다. 가장 강력한 자산이지만, 전문성(C)과 약속 이행(R)이 받쳐 주지 않으면 '좋은 사람이지만 중요한 일은 맡기기 어려운 사람'이 될 위험이 있습니다." },
+      sWeak: " 그리고 지금은 무엇보다 높은 자기중심성(S)이 이 강점들을 나눠 버리고 있습니다. 분모를 줄이는 것이 최우선입니다.",
+      sStrong: " 낮은 자기중심성(S) 덕분에 이 강점이 고객에게 온전히 전달되고 있습니다."
+    }
+  };
+
+  // ================= English (EN) — 1:1 with KO =================
+  I18N.en = {
+    htmlLang: "en",
+    ui: {
+      title: "Trust Equation Self-Diagnostic",
+      h1: "Trust Equation Self-Diagnostic",
+      lede: "This diagnostic looks at the four elements that build client trust, separating <b>what you actually do</b> from <b>what you know</b>. First answer Part 1 (Your usual self, 16 items), confirm your answers, then move on to Part 2 (Situational judgment, 12 items). When you have finished both parts, you will see a report with your Trust Index and an analysis of the gap between what you know and what you do. It takes about 8–10 minutes.",
+      pLabel: "The perspective of this diagnostic",
+      pMain: "Trust is not something expertise creates on its own. It is the sum of Credibility, Reliability and Intimacy divided by Self-orientation. The biggest variable in earning a client's trust is how much you can set yourself aside.",
+      pCite: "The Trust Equation T = (C + R + I) / S from Maister, Green &amp; Galford, <i>The Trusted Advisor</i> (2000)",
+      nameLabel: "Name (optional)",
+      namePh: "Shown on your report",
+      viewResult: "View results →",
+      back: "← Back to the survey",
+      reportEyebrow: "TRUST EQUATION DIAGNOSTIC REPORT",
+      factsH2: "Trust Index: what you do and what you know",
+      factsSub: "Your trust stage is based on actual behavior (Part 1). The knowledge-based T is the level you could reach if you acted on everything you know.",
+      legendD: "Behavior score (color shows level)",
+      legendK: "Knowledge score",
+      legendS: "For S, lower is better",
+      ctxH2: "What these scores mean",
+      ctxSub: "Your trust stage, and the question clients silently ask about each element",
+      sNote: "<b style=\"color:var(--ink);\">Why the denominator (S) is the biggest variable.</b> C, R and I are added, but S divides. So however much expertise (C) you build, if your quota, image or anxiety shows in front of the client, your entire trust is divided by that much. Conversely, when S comes down, the C, R and I you already have reach the client in full. C, R and I take time to build, but S shows in a single moment of conversation, which also makes it the element you can change today.",
+      insH2: "What the diagnostic reveals",
+      insSub: "Trust profile, knowing-doing gap, leverage analysis, situational judgments to revisit",
+      actStrTag: "04 · ACTIONS — LEVERAGING STRENGTHS",
+      actStrH2: "How to make more of what you already do well",
+      actStrSub: "Organized from your relatively strongest element, based on actual behavior",
+      actImpTag: "04 · ACTIONS — AREAS TO IMPROVE",
+      actImpH2: "The improvements that raise trust fastest",
+      actImpSub: "Organized from your weakest element based on actual behavior, tailored to your knowing-doing type",
+      planTag: "04 · ACTIONS — 30-DAY ACTION PLAN",
+      planH2: "What to do over the next 30 days",
+      planSub: "A plan built automatically from your results",
+      methH2: "Method, interpretation notes and sources",
+      methSub: "Worth knowing before you read your results",
+      meth1: "<b style=\"color:var(--ink);\">Why choose between two statements?</b> Self-assessments that ask \"yes or no\" make it easy to pick the desirable answer. In Part 1, both statements in each pair describe things people do in the field for good reasons, and both come with a reason for doing so. The costs or downsides of those behaviors are also spread across both sides rather than concentrated on one. This is so that you cannot tell which is the model answer from the form of the sentences alone. Part 2, by contrast, asks you to choose the better response in light of trust principles, measuring \"what you know\" separately. The difference between the two results is the knowing-doing gap.",
+      meth2: "<b style=\"color:var(--ink);\">Why confirm Part 1 first?</b> If you went back to Part 1 after seeing the situations and explanations in Part 2 and changed your answers, the principles you had just learned would mix into your responses instead of your actual behavior. That is why Part 2 opens only after you confirm your Part 1 answers, and confirmed Part 1 answers cannot be changed.",
+      meth3: "Self-assessment still has limits. Asking your manager, colleagues or a client you trust to answer the same Part 1 items about you (\"Which is this person closer to?\") and comparing the results gives a much more accurate picture.",
+      meth4: "The trust stage cut-offs (7.0 / 4.0 / 2.0), the element level cut-offs and the knowing-doing type criteria were set for interpretation in training settings; they are not statistically validated norms. Focus on the relative differences between elements and on the change when you re-take the diagnostic in 30 days, rather than on absolute scores.",
+      meth5: "A high S (Self-orientation) does not mean you are \"a selfish person.\" Read it as a signal that quota pressure or anxiety is showing in front of clients.",
+      src1: "Original source of the Trust Equation: David H. Maister, Charles H. Green, Robert M. Galford, <i>The Trusted Advisor</i> (Free Press, 2000).",
+      src2: "Core proposition: Trust is not something expertise creates on its own; it is the sum of Credibility, Reliability and Intimacy divided by Self-orientation, and the biggest variable in earning a client's trust is how much you can set yourself aside.",
+      src3: "The items, scoring method, stage cut-offs and interpretive text were newly written for B2B sales training and are separate from the official TQ assessment of Trusted Advisor Associates.",
+      reset: "Start over",
+      print: "Print / Save as PDF",
+      pdf: "Download PDF",
+      footer: "Trust Equation Self-Diagnostic v5 · T = (C + R + I) / S · Behavior and knowledge diagnosed separately · For B2B sales training"
+    },
+    t: {
+      fcLabels: ["Much closer<br>to A", "Slightly<br>closer to A", "Slightly<br>closer to B", "Much closer<br>to B"],
+      p1Name: "Part 1 · Your usual self", p1Count: "16 items",
+      p1Intro: "Both statements describe things salespeople do in the field for their own good reasons. There is no right answer. Choose the one <b>closer to how you have actually behaved over the past month</b>. If both apply, choose the one you do more often.",
+      gateBtn: "Confirm Part 1 and go to Part 2 →",
+      p2Name: "Part 2 · Situational judgment", p2Count: "12 items",
+      p2Intro: "This time the question is not what you usually do, but what you judge to be better. Both responses are approaches experienced salespeople actually take, and each has good reasons behind it. Choose the one <b>you judge builds more client trust</b>.",
+      sitLabel: "Situation",
+      aria: function (num) { return num + " response"; },
+      toastP1Lock: function (left, q) { return "Please complete Part 1 first (" + left + " left, starting at " + q + ")"; },
+      toastP1: function (left) { return "Please complete Part 1 first (" + left + " left)"; },
+      toastConfirm: "Please confirm your Part 1 answers and move on to Part 2",
+      toastAll: function (left, q) { return "Please complete the survey (" + left + " left, starting at " + q + ")"; },
+      pdfMaking: "Creating the PDF…", pdfDone: "PDF saved", pdfFail: "Could not create the PDF. Please check your internet connection.", pdfDeclined: "PDF download cancelled", printViaPdf: "Printing is not available in this view, so the report is saved as a PDF. Open the downloaded PDF to print it.", pdfFile: "Trust_Equation_Results",
+      gateLocked: "Your Part 1 answers are confirmed. Now please answer Part 2.",
+      gateCount: function (n, tot) { return "Part 2 opens once you have answered all 16 items in Part 1. Answered so far: <b>" + n + " / " + tot + "</b>."; },
+      gateReady: "You have answered all of Part 1. <b>Once you confirm, your Part 1 answers cannot be changed.</b> Take one more look to check that they reflect how you actually behave now, then move on.",
+      progress: function (tot, n) { return n + " of " + tot + " items answered"; },
+      resultTitle: function (name) { return "Trust Index Results" + (name ? " for " + name : ""); },
+      date: function (dt) { return "Date taken: " + dt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); },
+      fD: "Behavior-based T", fK: "Knowledge-based T (if you acted on what you know)",
+      kTotal: function (n) { return "Situational judgment: " + n + " / 12 correct"; },
+      gradeSub: function (g) { return g.range; },
+      barD: "Do", barK: "Know", lowerBetter: " · lower is better",
+      tileTD: "Behavior-based T", tileTDsub: "Determines trust stage", tileTK: "Knowledge-based T",
+      tileGap: function (s) { return "Gap " + s; },
+      tileStrong: "Strongest behavior", tileWeak: "Weakest behavior",
+      gradeLabel: function (g) { return "Trust stage · " + g.label; },
+      th: ["Element", "Behavior", "Level", "Knowledge", "Knowing-doing type", "The client's inner question", "Where you are now"],
+      profileLabel: function (l) { return "Trust profile · " + l; },
+      axDH: "High behavior", axDL: "Low behavior", axKL: "Low knowledge", axKH: "High knowledge",
+      level: { strong: "Strength", mid: "Moderate", weak: "Needs work", sStrong: "Strength (low)", sWeak: "Needs work (high)" },
+      gapHas: function (list) { return "There are elements you know but do not act on: <b>" + list + "</b>. For these, the answer is to build execution mechanisms rather than to take more training. "; },
+      gapBasic: function (list) { return "No element shows a large knowing-doing gap, but some are low in both understanding and behavior (" + list + "). "; },
+      gapNone: "What you know and what you do largely match. ",
+      tGapPos: function (tk, td, g) { return "Your knowledge-based T (" + tk + ") is " + g + " higher than your behavior-based T (" + td + "). That difference is trust you already know how to build and can put to use right away."; },
+      tGapNeg: function (g) { return "Your behavior-based T is " + g + " higher than your knowledge-based T. Your behavior is ahead of your grasp of the principles; putting the principles into words will help you keep it up more consistently."; },
+      tGapSmall: function (g) { return "The difference between the two Ts is " + g + ", which is not large."; },
+      levMax: "C, R and I are at the maximum and S is at the minimum. Self-assessment leaves no further room to rise, so now is the time to compare with ratings from your manager or clients and check how accurate your self-perception is.",
+      levSMin: function (k, n, g) { return "S is already at its minimum (1.0). The way to raise T now is the numerator, especially your lowest element, " + k + " (" + n + "). Each 1-point increase in the numerator raises T by +" + g + "."; },
+      levBase: function (gs, gn) { return "Lowering S by 1 point raises T by <b>+" + gs + "</b>; raising the numerator (C+R+I) by 1 point raises it by <b>+" + gn + "</b>. "; },
+      levDen: function (r) { return "Right now, reducing the denominator is about " + r + " times as effective. Before building new capabilities, set yourself aside first: reduce the moments when your own interests and anxieties show in front of clients."; },
+      levNum: function (k, n) { return "Right now, growing the numerator is more effective. Start by raising your lowest element, " + k + " (" + n + ")."; },
+      levBoth: function (k, n) { return "The denominator and the numerator have similar effects. Work on your lowest element, " + k + " (" + n + "), and S together."; },
+      nowLbl: "Now: ", dirLbl: "Change toward: ",
+      reviewAll: "You answered all 12 situational judgment items in line with trust principles. The task now is to put what you know into practice consistently in every meeting.",
+      reviewSome: function (n) { return "In " + n + (n === 1 ? " item" : " items") + ", you chose a response that differs from trust principles. The response you chose has its own logic, but these are scenes where the Trust Equation makes a difference."; },
+      reviewGood: "Response that builds more trust: ",
+      hGap: "Knowing-doing gap", hLever: "The leverage of the denominator", hElGap: "Gap between elements", hTop: "What you do best", hBot: "Behaviors to change first", hReview: "Situational judgments to revisit",
+      elGap: function (sk, sn, wk, wn, d) { return "On behavior, the gap between your strongest element, " + sk + " (" + sn + "), and your weakest, " + wk + " (" + wn + "), is <b>" + d + " points</b>. "; },
+      elGapBig: "The gap is large, so clients are likely trusting only one side of you. Your weakest element becomes the ceiling on your overall trust.",
+      elGapMid: "There are clear strengths and weaknesses. Using a strength as leverage to shore up a weaker element is an effective strategy.",
+      elGapSmall: "Your elements are fairly evenly developed.",
+      noStrong: "No element has reached the \"Strength\" level yet, but growing your relatively strongest element first is the place to start.",
+      blockScore: function (k, n, s) { return k + " " + n + " · Behavior " + s; },
+      allStrong: "All elements are at the Strength level in behavior. Refine your relatively lowest element to keep the balance.",
+      prio: function (i) { return "Priority " + i + " · "; },
+      howGap: "Start by building mechanisms that turn what you know into action. Begin by putting one of the items below on your checklist for every meeting this week.",
+      howBasic: "First understand why it should be done this way. Read the explanations in \"Situational judgments to revisit,\" then start with the easiest item below.",
+      wk1: ["Week 1 · Observe how you work now", "Recall your last three client meetings and write down the scenes in which your two \"behaviors to change first\" actually showed up. Knowing the behavior you want to change as concrete scenes is the starting point."],
+      wk2: function (k, n, q) { return "Weeks 2–3 · Focused improvement: " + k + " " + n + " (" + q + ")"; },
+      wk3Review: function (n) { return ["Week 3 · Revisit your situational judgments", "Read the " + n + (n === 1 ? " scene" : " scenes") + " in \"Situational judgments to revisit,\" and when a similar scene comes up in a real client meeting this week, consciously try the response that builds more trust. "]; },
+      wk3Alt: function (k, n) { return "Week 3 · Shore up " + k + " " + n; },
+      wk4: function (k, n) { return "Week 4 · Leverage " + k + " " + n + " + re-take the diagnostic"; },
+      wk4Tail: " At the end of the week, take this diagnostic again and compare the changes in your behavior-based T and your knowing-doing gap.",
+      rpHead: function (name) { return "[Trust Equation Self-Diagnostic Results]" + (name ? " " + name : ""); },
+      rpTD: "Behavior-based T = ", rpTK: "Knowledge-based T = ",
+      rpK: function (n) { return " · Situational judgment " + n + "/12"; },
+      rpEl: function (k, n, d, lv, kc, q) { return "- " + k + " " + n + ": behavior " + d + " (" + lv + "), knowledge " + kc + "/3, " + q; },
+      rpProfile: "Trust profile: ", rpFix: "Priority element to improve: ", rpUse: "Strength to leverage: "
+    },
+    EL: {
+      C: {
+        name: "Credibility", sub: "", meaning: "Accuracy of your words and your expertise", speed: "Relatively fast",
+        question: "Can I believe what this person says?",
+        levelText: {
+          strong: "Clients trust your words and your expertise. It is an asset that lets you take the lead in the conversation quickly, even in a first meeting.",
+          mid: "Your basic expertise is recognized, but not to the point where clients feel, \"For this topic, I'd ask this person first.\"",
+          weak: "Clients are likely to want to double-check what you say. Before building the other elements, you need to firm up the basis of what you say."
+        },
+        use: [
+          "Summarize your key clients' industry issues in a one-page brief and share it regularly. Your position shifts from \"someone who provides information\" to \"someone who provides perspective.\"",
+          "Connect other companies' cases and industry trends to the client's decision criteria (cost, risk, growth) when you explain them.",
+          "Always follow expert advice with a follow-up commitment: \"I'll confirm X for you by Y.\" Credibility then carries over into Reliability (R)."
+        ],
+        caution: "Caution: when the urge to show your expertise grows strong, Self-orientation (S) rises. Credibility is not about knowing a lot but about speaking in a way that fits the client.",
+        fix: [
+          "Read the annual reports, IR materials and industry reports of three key clients, and write down for yourself three challenges each client has to solve this year.",
+          "Make a habit of attaching one piece of evidence (data, a case, a source) to every major claim in your proposals and meetings.",
+          "When you don't know the answer, say, \"Let me confirm that precisely and get back to you by [date].\" Honestly saying you don't know builds credibility.",
+          "Try being the first to mention the situations our product doesn't fit and its limitations. Strengths sound more believable from someone who admits limits."
+        ]
+      },
+      R: {
+        name: "Reliability", sub: "", meaning: "Accumulated experience of promises kept", speed: "Takes time",
+        question: "Does this person do what they say they will do?",
+        levelText: {
+          strong: "Clients believe that what you say, you will do. It is an asset built up over time, so it does not collapse easily.",
+          mid: "You generally keep your promises, but gaps may show in small commitments or in managing execution after the contract.",
+          weak: "Clients may feel they have to keep track of or check on your promises themselves. Reliability breaks down first in small promises, not big ones."
+        },
+        use: [
+          "Review your commitment record (what you promised, when, and how you delivered) with the client every quarter. Invisible trust becomes a visible result.",
+          "In large or high-risk proposals, present \"how we have kept our promises so far\" as evidence.",
+          "Building on the trust you have earned, ask to be introduced to other departments or decision-makers at the client."
+        ],
+        caution: "",
+        fix: [
+          "Within 24 hours of every meeting, send an email summarizing the agreements, owners and deadlines. Promises that are written down get kept.",
+          "Make fewer promises and set specific deadlines. Instead of \"I'll send it soon,\" say \"I'll send it by 3 p.m. on Thursday.\"",
+          "If a promise will be hard to keep, tell the client before the deadline and offer an alternative. Being late without a word erodes trust more than being late.",
+          "Standardize how often you get in touch and how you report, so clients can predict your moves."
+        ]
+      },
+      I: {
+        name: "Intimacy", sub: "", meaning: "The sense that it is safe to share sensitive matters", speed: "Hardest and most powerful",
+        question: "Is it safe to tell this person what I really think?",
+        levelText: {
+          strong: "Clients tell you things they don't say in formal settings. It is the most powerful trust asset and the hardest for competitors to copy.",
+          mid: "The working relationship is comfortable, but clients have not reached the point of confiding internal issues or personal concerns.",
+          weak: "Your conversations with clients are likely to stay at the level of formal business talk. You risk missing the client's real decision criteria."
+        },
+        use: [
+          "Use the internal context clients share with you to map their hidden decision criteria and stakeholders.",
+          "Before a formal RFP comes out, propose joining the client at the stage where they are defining the problem.",
+          "Use a relationship in which sensitive signals such as budget changes or reorganizations are shared with you early for risk management."
+        ],
+        caution: "Caution: the moment clients feel that intimacy is being used for the deal, it collapses at once. Use what you hear only to help the client.",
+        fix: [
+          "Add one question to your business questions: \"If this project goes well, what would it mean for you?\" It helps you understand the client's personal success criteria and pressures.",
+          "Within appropriate limits, share your own failures or concerns first. People open up to those who open up first.",
+          "Keep sensitive information you hear strictly confidential, and show it through your actions. Confidentiality is the floor of intimacy.",
+          "When clients talk about mistakes or weaknesses, don't judge; respond with \"Then let's look at what we can do together.\""
+        ]
+      },
+      S: {
+        name: "Self-orientation", sub: "", meaning: "How much you focus on your own interests, image and anxieties", speed: "Shows in a single moment",
+        question: "Who is this person really working for?",
+        levelText: {
+          strong: "Clients feel that you work for them. Because the denominator is small, the power of your C, R and I comes through in full, or even amplified.",
+          mid: "You are generally client-centered, but there are moments when quota pressure or the urge to explain shows in conversation. Because S is the denominator, even a small improvement raises T a lot.",
+          weak: "Clients are likely to feel that \"in the end, this person is driven by their own numbers.\" However much C, R and I you build, a large denominator divides your trust away."
+        },
+        use: [
+          "Show through action that you put the client's interests first, for example: \"In this case, another approach will serve you better than ours.\" It becomes long-term trust worth more than short-term revenue.",
+          "Develop a champion inside the client who will speak up for you. The perception that \"this person is on our side\" is the most powerful recommendation.",
+          "Use client-centered conversation in coaching your team. Reviewing actual meeting scenes together works best."
+        ],
+        caution: "",
+        fix: [
+          "Set a goal of \"the client talks at least 60% of the time\" in meetings, and check yourself afterward.",
+          "Before presenting a solution, add a step where you first summarize the client's problem: \"Let me summarize what I've understood…\"",
+          "Don't push your quota deadlines onto the client's buying schedule. Plan around the client's buying process.",
+          "Set your own criteria for politely declining opportunities that aren't right for us. Proposals from someone who can say no are more believable."
+        ]
+      }
+    },
+    QUAD: {
+      embodied:  { label: "Embodied", desc: "You know the principle and act on it. You are at a level where you can coach others on this element." },
+      gap:       { label: "Knowing-doing gap", desc: "You know what is right, but it is not turning into action. Rather than learning more, you need execution mechanisms (habits, checklists, peer feedback)." },
+      intuitive: { label: "Intuitive", desc: "You act well even without being conscious of the principle. Putting into words why it works will keep you steady under pressure and let you pass it on to junior colleagues." },
+      basic:     { label: "Needs foundations", desc: "Both your understanding of the principle and your actual behavior need strengthening. First understand why, then start with one small action." }
+    },
+    DO: {
+      C1: { a: "I spend most of my meeting prep reading the client's disclosures, news coverage and organizational changes. I don't want the client to hear from me what they already know.", b: "I spend most of my meeting prep tailoring my proposal materials to the client's type. The most accurate picture of the client's situation comes from hearing it directly in the meeting." },
+      C2: { a: "Even when I'm only about 80% sure, I answer on the spot and correct anything wrong later. I've sent a few correction emails.", b: "When I'm only about 80% sure, I give just the general direction on the spot and send the confirmed answer separately. Clients have sometimes been frustrated by the wait." },
+      C3: { a: "I calculate the impact figures in my proposals from the client's own data. Clients should be able to judge by their own numbers.", b: "For the impact figures in my proposals, I use validated industry averages and results from similar clients. A client once told me, \"Our situation is different.\"" },
+      C4: { a: "When the client asks about the product's limitations, I answer precisely. Raising weaknesses they didn't ask about blurs their evaluation criteria.", b: "I bring up the product's limitations before the client asks. If they find out later, they start doubting everything I said before. That has even cost me a place on a shortlist." },
+      R1: { a: "After a meeting, I send a written summary of what we agreed, even a short one. People remember things differently.", b: "With clients I'm close to, I skip the summary email and confirm casually by phone or messenger. We've later had to re-align because we remembered things differently." },
+      R2: { a: "When a client makes an urgent request, my first answer is \"We'll make it work,\" and then I find a way. Most of the time I actually pulled it off.", b: "Even for an urgent request, I don't give a deadline until I've confirmed it's feasible. Checking usually takes about half a day." },
+      R3: { a: "When a commitment looks like it may slip, I tell the client about the possibility early, even before it's certain. Sometimes it was finished on time after all and I worried them for nothing.", b: "Even when a commitment looks like it may slip, I don't tell the client until it's certain. When I told one client after it was certain, they asked, \"Why are you only telling me now?\"" },
+      R4: { a: "After the contract, I leave execution to the delivery team and act as the person who comes running whenever the client calls. Clear roles mean less confusion for the client too.", b: "For the first few months after the contract, I check on execution myself even if the client doesn't call. That cuts into my time for new business." },
+      I1: { a: "I keep meetings short, focused and on the agenda. There is rarely time left for anything off the agenda.", b: "Before starting on the agenda, I spend time asking what the client is under pressure from these days. Sometimes we haven't covered the whole agenda." },
+      I2: { a: "I ask my client contact how this deal affects their own performance review or work. Some contacts were briefly taken aback by the question.", b: "In a company-to-company relationship, I don't ask about things like the contact's personal performance review. It's a question that can put them in an awkward position." },
+      I3: { a: "With topics like budget problems or internal opposition, I wait until the client raises them. When the time is right, the client tells me.", b: "With topics like budget problems or internal opposition, I raise them myself when needed. I need to know early so I can prepare." },
+      I4: { a: "When it helps, I also tell clients about projects that failed or mistakes I made. I want them to avoid the same mistakes.", b: "In front of clients, I always come across as confident. Clients want someone who eases their worries. Still, I sometimes feel a distance from the client." },
+      S1: { a: "When I'm listening to a client's concerns and see something we can solve, I point it out right away, before the conversation moves on. The sooner the client knows the solution, the better.", b: "Even when I see something we can solve, I sometimes don't bring up our product in that meeting. In the meantime, a competitor has occasionally made a proposal first." },
+      S2: { a: "At quarter-end, I put together early-decision terms that also give the client a real benefit. A client who received such terms once asked, \"Is this because of your quarter-end?\"", b: "Even at quarter-end, I don't ask clients to move up their approval schedule. The client knows their own schedule best." },
+      S3: { a: "When our product isn't the best option, I recommend another company's product or a different approach. I've lost a client's business after doing that.", b: "Even when our product isn't the best option, I propose our product with workarounds, since it's what I know best. Clients have sometimes struggled more than expected with the workarounds." },
+      S4: { a: "Before a meeting ends, I propose the next step I have in mind (a demo, a proposal date) and ask the client to confirm it on the spot. A meeting that ends without a next step wastes the client's time too.", b: "Before a meeting ends, I ask what needs to happen next inside the client's organization and agree on the next step together to fit it. A next step only means something if it fits the client's decision process." }
+    },
+    KN: {
+      C1: { sit: "In a first meeting, the client asks, \"What is everyone in the industry doing these days?\" In fact, our approach is one of the most widely used in the industry.",
+        a: "Show the adoption rate of each approach used in the industry, and point out on the spot the types of companies our approach doesn't suit well.",
+        b: "Before answering, first ask what approach the client is using now, then pick and share cases that fit their situation.",
+        why: "Even when the aim is to understand the client before answering, meeting a direct question with a question makes the client feel you are picking your answer. Credibility comes from answering exactly what was asked, including the cases where our approach doesn't fit. It is not too late to ask about the client's situation after you have answered." },
+      C2: { sit: "In a meeting attended by a client executive, a technical question comes up. You are about 70% sure of the answer. No engineer from your side is present, and you normally communicate through the client's working-level contact.",
+        a: "Answer as far as you are confident and say the detailed figures need checking; then send the confirmed figures to the working-level contact as usual, and leave it to them whether to pass them on to the executive.",
+        b: "Answer as far as you are confident and say the detailed figures need checking; then send the confirmed figures to the working-level contact, attaching a summary for them to pass on to the executive.",
+        why: "Both responses made clear on the spot where your knowledge ends. The difference is who the confirmed answer reaches. The executive remembers the incomplete answer heard in the meeting; if passing it on is left to the contact, there is no knowing whether the answer will reach the executive, and if it doesn't, an inaccurate impression remains. Credibility is complete only when the answer reaches the person who asked, without bypassing the contact." },
+      C3: { sit: "The client mentions that a competitor is ahead on a particular feature. That feature really is better at the competitor, but you judge that it carries little weight in the client's work.",
+        a: "First say the competitor is ahead on that feature, then show with data how much weight the feature carries in the client's work.",
+        b: "First show with data how much weight the feature carries in the client's work, then add that the competitor is ahead on that feature.",
+        why: "The two responses say the same thing in a different order. If the data comes first, the acknowledgment that follows sounds like a reluctant concession, and the client feels you are dodging. If you acknowledge first, the same data sounds like information that helps their judgment rather than a rebuttal." },
+      R1: { sit: "An important client asks for a quote by next Friday. Internally, the work takes two weeks. The client says a competitor has already submitted a quote.",
+        a: "Say you will meet Friday and immediately start rearranging internal schedules. Add that if it becomes difficult, you will let them know in advance, by Wednesday.",
+        b: "From the start, split the commitment: a rough quote on Friday and the formal quote two weeks later. In the rough quote, mark the items that may change in the formal one.",
+        why: "Promising advance notice by Wednesday looks safe, but it is a promise made knowing you may not keep it. Reliability builds when, even under competitive pressure, you split your commitments into units you can keep. Clients remember not the size of a promise but the experience of the promise and the result matching." },
+      R2: { sit: "You are in the first three months of working with a new client. Your selling time is limited.",
+        a: "Give priority to handling the materials and replies the client requests without a single day's delay.",
+        b: "Give priority to quickly producing a first success story that the client's executives can see and feel.",
+        why: "Big wins leave an impression, but reliability is built from the repeated experience of small promises kept. What the client is checking in the first three months is \"Is this person predictable?\"" },
+      R3: { sit: "In the last meeting, the client asked in passing for some reference material, and you said, \"I'll send it by next Tuesday.\" The client hasn't mentioned it since, and preparing it takes a day. You don't know whether the client will use it in an internal report.",
+        a: "Send the material on the promised Tuesday without asking. Even if the client has forgotten, you were the one who offered, and if they no longer need it, they will say so after receiving it.",
+        b: "Before Tuesday, check whether they still need the material, and send it if they say yes. You don't want to take up the client's time with material they won't use.",
+        why: "Asking first whether it's still needed looks considerate, but it makes the client decide all over again whether you should keep your promise. If you send it on the promised day, the client gains one more experience of \"this person does what they say.\" Reliability is built in exactly these small promises that no one else is tracking." },
+      I1: { sit: "The client contact says, \"Honestly, this is being pushed from above, so I'm not convinced either.\"",
+        a: "Ask, \"In that situation, where do things get hardest for you personally?\"",
+        b: "Offer to help: \"Then let me put together success stories and ROI data so you can persuade your leadership.\"",
+        why: "Offering materials looks kind, but it turns the contact's lack of conviction into \"needs persuasion materials\" and goes straight back to the deal. Intimacy begins the moment you ask about that person's own situation." },
+      I2: { sit: "In a private setting, the client contact confided in you about a conflict with their boss. Next week there is a meeting the boss will attend.",
+        a: "Prepare materials that address the boss's concerns in advance, but give no sign that you heard the story. So as not to burden the contact, don't bring it up again.",
+        b: "Before the meeting, ask the contact whether you may reflect what you heard last time in the materials, and if so, how far. If they say no, leave it out of the materials completely.",
+        why: "Quietly helping without letting on looks considerate, but it uses what you heard without consulting the person who told you. The moment the boss wonders, \"How did they know?\", the contact is exposed. Intimacy is protected when the person who spoke decides how what they said is used." },
+      I3: { sit: "You want to build a closer relationship with a key client contact. The contact enjoys getting together outside of work.",
+        a: "Regularly set up the meals or sports the contact enjoys, to have more time to hear them out in a relaxed setting.",
+        b: "In a business meeting, be the first to share your worries about this project and what you are not yet sure of.",
+        why: "Time outside work builds goodwill, but intimacy comes from the experience that it is safe to share sensitive matters, and that experience usually starts when one side takes a risk first. When you share even the parts you are unsure of, the other person can answer at the same depth. A comfortable setting alone does not bring out what people really think." },
+      S1: { sit: "The client asks, \"So just tell me whether this product fits our problem or not.\" You haven't yet fully understood the client's situation.",
+        a: "Say right away which parts fit and which may not, based on what you have heard so far, and add the conditions under which your judgment could change.",
+        b: "Since a premature answer could actually hurt the client, say you will answer after asking just two or three more questions.",
+        why: "When the client asks for an answer and you keep asking questions, it signals \"we'll do this in my order,\" even if the reason given is for the client's sake. Self-orientation shows not only in talking too much but also in trying to steer the conversation your own way." },
+      S2: { sit: "You are one deal short of your quarterly target. The client is evaluating against next quarter's budget, but if they decide this quarter, they also get a 15% discount.",
+        a: "Calculate and show side by side the cost with the discount and the cost of deciding next quarter, and leave the decision to the client.",
+        b: "When you present the discount terms, also say openly that the offer is tied to your own quarterly target as well.",
+        why: "Handing over a comparison and leaving the decision to the client looks fair, but the client already knows the offer came at quarter-end. A hidden motive looks bigger the moment the client guesses it. If you disclose your situation first, the client can judge the terms on their own merits without guessing at your motive, and your self-orientation feels that much lower." },
+      S3: { sit: "One of your company's executives is coming with you to a meeting at the client. The client's leadership will also attend.",
+        a: "Agree in advance that your executive will speak briefly about changes in the client's industry and their impact on the client, and let the rest of the time follow the reactions of the client's leadership.",
+        b: "Prepare your executive to present your company's mid- to long-term strategy and investment plans, so the client's leadership has ample grounds to judge you as a long-term partner.",
+        why: "Even with the reason of giving them grounds to judge you as a long-term partner, if the time is filled with talk about your company, self-orientation shows at the organizational level. Even when your side is doing the talking, if the topic is the client's future, the client feels \"they came prepared for us.\"" }
+    },
+    GRADES: [
+      { label: "Trusted Advisor", en: "Trusted Advisor", range: "T 7.0 or above",
+        text: "You are close to being the first person clients call when they first recognize a problem. At this stage you are chosen for your perspective and advice rather than on price comparisons. The next task is to extend your personal trust to your team and across the client organization, turning it into organizational trust that lasts even when the contact changes." },
+      { label: "Trusted Partner", en: "Trusted Partner", range: "T 4.0 – 6.99",
+        text: "Clients trust you and work with you, but you are not yet the first person they share strategic concerns with. If you focus on raising your single weakest element, you are in a position to move up to the Advisor stage." },
+      { label: "Transactional", en: "Transactional", range: "T 2.0 – 3.99",
+        text: "Clients are likely to see you as a supplier they call when needed. At this stage, competing quotes and price negotiations drive the relationship. Lowering the denominator (S) is the fastest way out." },
+      { label: "Trust at Risk", en: "Trust at Risk", range: "T below 2.0",
+        text: "Clients may doubt your intentions or sense a gap between your words and your actions. Before making new proposals, check your Self-orientation (S) first, and start again by reliably keeping small promises." }
+    ],
+    PROFILE: {
+      balanced: { label: "Balanced advisor", text: "Credibility, Reliability and Intimacy are evenly high in your behavior. Clients believe your words, trust your promises and even share what they really think. This balance is a differentiator that competitors find hard to copy." },
+      foundation: { label: "Building foundations", text: "All three elements sit at a similarly low level. It is a sign that your client relationships are still close to business transactions. Start by keeping one small promise you can make today exactly (R) and by listening to clients all the way through (S)." },
+      even: { label: "Even grower", text: "The three elements are at a similar level, so you have no clear weapon and no clear weakness. Deliberately growing one element into your signature strength gives clients a reason to remember you." },
+      C: { label: "Expert", text: "Clients trust your knowledge and judgment. But your trust is concentrated in your words; unless it extends into a record of kept promises (R) and relationships where clients share what they really think (I), you may remain \"a salesperson who knows a lot.\"" },
+      R: { label: "Executor", text: "Clients believe that what you say you will do, you will do. If you extend this trust through perspective (C) and deeper conversations (I), you can rise from \"a dependable supplier\" to \"an advisor who thinks problems through with the client.\"" },
+      I: { label: "Relationship builder", text: "Clients open up to you and tell you about internal matters. It is your most powerful asset, but without expertise (C) and follow-through (R) behind it, you risk becoming \"a nice person, but not someone to trust with important work.\"" },
+      sWeak: " And right now, above all, your high Self-orientation (S) is dividing these strengths away. Reducing the denominator is the top priority.",
+      sStrong: " Thanks to your low Self-orientation (S), these strengths reach clients in full."
+    }
+  };
+
+  // ================= Tiếng Việt (v5 VI draft, chưa qua hiệu đính của người bản ngữ) =================
+  // 베트남어는 영어판을 기준으로 한 Claude 초안이며, 원어민 검수 전이다. 정답 키·채점은 공통 데이터를 그대로 쓴다.
+  I18N.vi = {
+    htmlLang: "vi",
+    ui: {
+      title: "Tự đánh giá theo Phương trình niềm tin",
+      h1: "Tự đánh giá theo Phương trình niềm tin",
+      lede: "Bài tự đánh giá này xem xét bốn yếu tố tạo nên niềm tin của khách hàng, tách riêng <b>điều bạn thực sự làm</b> và <b>điều bạn biết</b>. Trước hết, hãy trả lời Phần 1 (Cách bạn thường làm, 16 câu), xác nhận câu trả lời, rồi chuyển sang Phần 2 (Phán đoán tình huống, 12 câu). Khi hoàn thành cả hai phần, bạn sẽ nhận được báo cáo gồm Chỉ số niềm tin và phân tích khoảng cách giữa điều bạn biết và điều bạn làm. Thời gian khoảng 8–10 phút.",
+      pLabel: "Góc nhìn của bài đánh giá",
+      pMain: "Niềm tin không tự sinh ra từ chuyên môn. Niềm tin là tổng của Uy tín, Độ tin cậy và Sự gần gũi, chia cho Sự tập trung vào bản thân. Biến số lớn nhất để có được niềm tin của khách hàng là bạn có thể gác lại bản thân đến mức nào.",
+      pCite: "Phương trình niềm tin T = (C + R + I) / S, theo Maister, Green &amp; Galford, <i>The Trusted Advisor</i> (2000)",
+      nameLabel: "Họ tên (không bắt buộc)",
+      namePh: "Hiển thị trên báo cáo",
+      viewResult: "Xem kết quả →",
+      back: "← Quay lại bài đánh giá",
+      reportEyebrow: "BÁO CÁO ĐÁNH GIÁ PHƯƠNG TRÌNH NIỀM TIN",
+      factsH2: "Chỉ số niềm tin: điều bạn làm và điều bạn biết",
+      factsSub: "Giai đoạn niềm tin dựa trên hành vi thực tế (Phần 1). T theo nhận thức là mức bạn có thể đạt nếu làm đúng mọi điều bạn biết.",
+      legendD: "Điểm hành vi (màu thể hiện mức độ)",
+      legendK: "Điểm nhận thức",
+      legendS: "Với S, càng thấp càng tốt",
+      ctxH2: "Ý nghĩa của các điểm số",
+      ctxSub: "Giai đoạn niềm tin của bạn và câu hỏi thầm lặng khách hàng đặt ra cho từng yếu tố",
+      sNote: "<b style=\"color:var(--ink);\">Vì sao mẫu số (S) là biến số lớn nhất.</b> C, R và I được cộng lại, còn S là số chia. Vì vậy, dù bạn xây dựng chuyên môn (C) nhiều đến đâu, nếu chỉ tiêu, hình ảnh hay nỗi lo của bạn lộ ra trước khách hàng, toàn bộ niềm tin sẽ bị chia nhỏ đúng bằng mức đó. Ngược lại, khi S giảm xuống, C, R và I bạn đang có sẽ đến với khách hàng trọn vẹn. C, R và I cần thời gian để xây dựng, nhưng S lộ ra chỉ trong một khoảnh khắc của cuộc trò chuyện, nên đó cũng là yếu tố bạn có thể thay đổi ngay hôm nay.",
+      insH2: "Điều bài đánh giá cho thấy",
+      insSub: "Hồ sơ niềm tin, khoảng cách biết – làm, phân tích đòn bẩy, các tình huống nên xem lại",
+      actStrTag: "04 · ACTIONS — PHÁT HUY ĐIỂM MẠNH",
+      actStrH2: "Cách phát huy hơn nữa những gì bạn đang làm tốt",
+      actStrSub: "Sắp xếp từ yếu tố mạnh nhất (tương đối) của bạn, dựa trên hành vi thực tế",
+      actImpTag: "04 · ACTIONS — LĨNH VỰC CẦN CẢI THIỆN",
+      actImpH2: "Những cải thiện giúp tăng niềm tin nhanh nhất",
+      actImpSub: "Sắp xếp từ yếu tố yếu nhất theo hành vi thực tế, điều chỉnh theo kiểu biết – làm của bạn",
+      planTag: "04 · ACTIONS — KẾ HOẠCH HÀNH ĐỘNG 30 NGÀY",
+      planH2: "Việc cần làm trong 30 ngày tới",
+      planSub: "Kế hoạch được tạo tự động từ kết quả của bạn",
+      methH2: "Phương pháp, lưu ý khi đọc kết quả và nguồn tham khảo",
+      methSub: "Những điều nên biết trước khi đọc kết quả",
+      meth1: "<b style=\"color:var(--ink);\">Vì sao phải chọn giữa hai câu?</b> Các bài tự đánh giá hỏi “có hay không” khiến người trả lời dễ chọn đáp án được mong đợi. Ở Phần 1, cả hai câu trong mỗi cặp đều mô tả những việc người làm bán hàng thực sự làm vì những lý do chính đáng, và câu nào cũng kèm lý do. Cái giá hay mặt trái của các hành vi đó cũng được phân bổ cho cả hai phía chứ không dồn về một phía. Mục đích là để bạn không thể đoán đâu là đáp án mẫu chỉ qua hình thức câu chữ. Ngược lại, Phần 2 yêu cầu bạn chọn cách ứng xử tốt hơn theo nguyên lý niềm tin, để đo riêng “điều bạn biết”. Chênh lệch giữa hai kết quả chính là khoảng cách biết – làm.",
+      meth2: "<b style=\"color:var(--ink);\">Vì sao phải xác nhận Phần 1 trước?</b> Nếu bạn quay lại sửa Phần 1 sau khi đã xem các tình huống và giải thích ở Phần 2, những nguyên lý vừa học sẽ lẫn vào câu trả lời thay cho hành vi thực tế. Vì vậy Phần 2 chỉ mở sau khi bạn xác nhận Phần 1, và câu trả lời Phần 1 đã xác nhận không thể thay đổi.",
+      meth3: "Tự đánh giá vẫn có giới hạn. Nếu nhờ cấp trên, đồng nghiệp hoặc một khách hàng bạn tin tưởng trả lời các câu Phần 1 về bạn (“Người này gần với câu nào hơn?”) rồi so sánh, bạn sẽ có bức tranh chính xác hơn nhiều.",
+      meth4: "Các ngưỡng giai đoạn niềm tin (7.0 / 4.0 / 2.0), ngưỡng mức độ của từng yếu tố và tiêu chí phân loại kiểu biết – làm được đặt ra để diễn giải trong bối cảnh đào tạo; đây không phải là chuẩn mực đã được kiểm định thống kê. Hãy chú ý đến chênh lệch tương đối giữa các yếu tố và sự thay đổi khi làm lại bài sau 30 ngày, hơn là điểm số tuyệt đối.",
+      meth5: "S (Sự tập trung vào bản thân) cao không có nghĩa bạn là “người ích kỷ”. Hãy hiểu đó là tín hiệu cho thấy áp lực chỉ tiêu hoặc nỗi lo đang lộ ra trước khách hàng.",
+      src1: "Nguồn gốc của Phương trình niềm tin: David H. Maister, Charles H. Green, Robert M. Galford, <i>The Trusted Advisor</i> (Free Press, 2000).",
+      src2: "Mệnh đề cốt lõi: Niềm tin không tự sinh ra từ chuyên môn; niềm tin là tổng của Uy tín, Độ tin cậy và Sự gần gũi chia cho Sự tập trung vào bản thân, và biến số lớn nhất để có được niềm tin của khách hàng là bạn có thể gác lại bản thân đến mức nào.",
+      src3: "Các câu hỏi, cách tính điểm, ngưỡng giai đoạn và phần diễn giải được biên soạn mới cho đào tạo bán hàng B2B, tách biệt với bài đánh giá TQ chính thức của Trusted Advisor Associates.",
+      reset: "Làm lại từ đầu",
+      print: "In / Lưu PDF",
+      pdf: "Tải PDF",
+      footer: "Tự đánh giá theo Phương trình niềm tin v5 · T = (C + R + I) / S · Đánh giá riêng hành vi và nhận thức · Dành cho đào tạo bán hàng B2B · Bản tiếng Việt là bản nháp, chưa qua hiệu đính của người bản ngữ"
+    },
+    t: {
+      fcLabels: ["Rất gần<br>với A", "Gần A<br>hơn một chút", "Gần B<br>hơn một chút", "Rất gần<br>với B"],
+      p1Name: "Phần 1 · Cách bạn thường làm", p1Count: "16 câu",
+      p1Intro: "Cả hai câu đều mô tả những việc người làm bán hàng thực sự làm vì những lý do riêng. Không có đáp án đúng. Hãy chọn câu <b>gần với cách bạn thực sự đã làm trong một tháng qua</b>. Nếu cả hai đều đúng với bạn, hãy chọn câu bạn làm thường xuyên hơn.",
+      gateBtn: "Xác nhận Phần 1 và chuyển sang Phần 2 →",
+      p2Name: "Phần 2 · Phán đoán tình huống", p2Count: "12 câu",
+      p2Intro: "Lần này câu hỏi không phải bạn thường làm gì, mà bạn đánh giá cách nào tốt hơn. Cả hai cách ứng xử đều là cách người làm bán hàng giàu kinh nghiệm thực sự áp dụng, và mỗi cách đều có lý do chính đáng. Hãy chọn cách <b>bạn đánh giá là xây dựng được nhiều niềm tin hơn từ khách hàng</b>.",
+      sitLabel: "Tình huống",
+      aria: function (num) { return "Câu trả lời " + num; },
+      toastP1Lock: function (left, q) { return "Vui lòng hoàn thành Phần 1 trước (còn " + left + " câu, bắt đầu từ " + q + ")"; },
+      toastP1: function (left) { return "Vui lòng hoàn thành Phần 1 trước (còn " + left + " câu)"; },
+      toastConfirm: "Vui lòng xác nhận câu trả lời Phần 1 và chuyển sang Phần 2",
+      toastAll: function (left, q) { return "Vui lòng hoàn thành bài đánh giá (còn " + left + " câu, bắt đầu từ " + q + ")"; },
+      pdfMaking: "Đang tạo PDF…", pdfDone: "Đã lưu PDF", pdfFail: "Không tạo được PDF. Vui lòng kiểm tra kết nối internet.", pdfDeclined: "Đã hủy tải PDF", printViaPdf: "Chế độ xem này không mở được hộp thoại in, nên báo cáo được lưu thành PDF. Hãy mở tệp PDF đã tải về để in.", pdfFile: "Ket_qua_Phuong_trinh_niem_tin",
+      gateLocked: "Câu trả lời Phần 1 đã được xác nhận. Bây giờ, vui lòng trả lời Phần 2.",
+      gateCount: function (n, tot) { return "Phần 2 sẽ mở khi bạn trả lời đủ 16 câu của Phần 1. Đã trả lời: <b>" + n + " / " + tot + "</b>."; },
+      gateReady: "Bạn đã trả lời hết Phần 1. <b>Sau khi xác nhận, bạn không thể thay đổi câu trả lời Phần 1.</b> Hãy xem lại một lần nữa để chắc rằng câu trả lời phản ánh đúng cách bạn đang thực sự làm, rồi chuyển tiếp.",
+      progress: function (tot, n) { return "Đã trả lời " + n + " / " + tot + " câu"; },
+      resultTitle: function (name) { return "Kết quả Chỉ số niềm tin" + (name ? " của " + name : ""); },
+      date: function (dt) { return "Ngày thực hiện: " + String(dt.getDate()).padStart(2, "0") + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + dt.getFullYear(); },
+      fD: "T theo hành vi", fK: "T theo nhận thức (nếu làm đúng điều bạn biết)",
+      kTotal: function (n) { return "Phán đoán tình huống: đúng " + n + " / 12"; },
+      gradeSub: function (g) { return g.range; },
+      barD: "Làm", barK: "Biết", lowerBetter: " · càng thấp càng tốt",
+      tileTD: "T theo hành vi", tileTDsub: "Quyết định giai đoạn niềm tin", tileTK: "T theo nhận thức",
+      tileGap: function (s) { return "Chênh lệch " + s; },
+      tileStrong: "Hành vi mạnh nhất", tileWeak: "Hành vi yếu nhất",
+      gradeLabel: function (g) { return "Giai đoạn niềm tin · " + g.label; },
+      th: ["Yếu tố", "Hành vi", "Mức độ", "Nhận thức", "Kiểu biết – làm", "Câu hỏi thầm của khách hàng", "Vị trí hiện tại của bạn"],
+      profileLabel: function (l) { return "Hồ sơ niềm tin · " + l; },
+      axDH: "Hành vi cao", axDL: "Hành vi thấp", axKL: "Nhận thức thấp", axKH: "Nhận thức cao",
+      level: { strong: "Điểm mạnh", mid: "Trung bình", weak: "Cần cải thiện", sStrong: "Điểm mạnh (thấp)", sWeak: "Cần cải thiện (cao)" },
+      gapHas: function (list) { return "Có những yếu tố bạn biết nhưng chưa biến thành hành động: <b>" + list + "</b>. Với những yếu tố này, lời giải là xây dựng cơ chế thực thi chứ không phải học thêm. "; },
+      gapBasic: function (list) { return "Không có yếu tố nào có khoảng cách biết – làm lớn, nhưng có yếu tố mà cả hiểu biết lẫn hành vi đều thấp (" + list + "). "; },
+      gapNone: "Điều bạn biết và điều bạn làm phần lớn khớp nhau. ",
+      tGapPos: function (tk, td, g) { return "T theo nhận thức (" + tk + ") cao hơn T theo hành vi (" + td + ") là " + g + ". Phần chênh lệch này là niềm tin bạn đã biết cách xây dựng và có thể dùng ngay."; },
+      tGapNeg: function (g) { return "T theo hành vi cao hơn T theo nhận thức là " + g + ". Hành vi của bạn đang đi trước hiểu biết về nguyên lý; diễn đạt rõ các nguyên lý thành lời sẽ giúp bạn duy trì hành vi đó nhất quán hơn."; },
+      tGapSmall: function (g) { return "Chênh lệch giữa hai T là " + g + ", không lớn."; },
+      levMax: "C, R và I đã ở mức tối đa và S ở mức tối thiểu. Tự đánh giá không còn chỗ để tăng thêm, nên đây là lúc so sánh với đánh giá của cấp trên hoặc khách hàng để kiểm tra cách bạn tự nhìn nhận chính xác đến đâu.",
+      levSMin: function (k, n, g) { return "S đã ở mức tối thiểu (1.0). Cách tăng T lúc này là tử số, đặc biệt là yếu tố thấp nhất của bạn, " + k + " (" + n + "). Mỗi 1 điểm tăng ở tử số làm T tăng +" + g + "."; },
+      levBase: function (gs, gn) { return "Giảm S 1 điểm làm T tăng <b>+" + gs + "</b>; tăng tử số (C+R+I) 1 điểm làm T tăng <b>+" + gn + "</b>. "; },
+      levDen: function (r) { return "Hiện tại, giảm mẫu số hiệu quả gấp khoảng " + r + " lần. Trước khi xây dựng năng lực mới, hãy gác lại bản thân trước: giảm những khoảnh khắc lợi ích và nỗi lo của bạn lộ ra trước khách hàng."; },
+      levNum: function (k, n) { return "Hiện tại, tăng tử số hiệu quả hơn. Hãy bắt đầu nâng yếu tố thấp nhất của bạn, " + k + " (" + n + ")."; },
+      levBoth: function (k, n) { return "Mẫu số và tử số có hiệu quả tương đương. Hãy cải thiện đồng thời yếu tố thấp nhất, " + k + " (" + n + "), và S."; },
+      nowLbl: "Hiện tại: ", dirLbl: "Hướng thay đổi: ",
+      reviewAll: "Bạn đã trả lời cả 12 câu phán đoán tình huống phù hợp với nguyên lý niềm tin. Việc tiếp theo là áp dụng nhất quán điều bạn biết trong mọi cuộc gặp.",
+      reviewSome: function (n) { return "Ở " + n + " câu, bạn đã chọn cách ứng xử khác với nguyên lý niềm tin. Cách bạn chọn cũng có lý lẽ riêng, nhưng đây là những tình huống mà Phương trình niềm tin tạo ra khác biệt."; },
+      reviewGood: "Cách ứng xử xây dựng nhiều niềm tin hơn: ",
+      hGap: "Khoảng cách biết – làm", hLever: "Đòn bẩy của mẫu số", hElGap: "Chênh lệch giữa các yếu tố", hTop: "Điều bạn làm tốt nhất", hBot: "Hành vi cần thay đổi trước", hReview: "Các tình huống nên xem lại",
+      elGap: function (sk, sn, wk, wn, d) { return "Về hành vi, chênh lệch giữa yếu tố mạnh nhất, " + sk + " (" + sn + "), và yếu tố yếu nhất, " + wk + " (" + wn + "), là <b>" + d + " điểm</b>. "; },
+      elGapBig: "Chênh lệch lớn, nên có thể khách hàng chỉ đang tin vào một mặt của bạn. Yếu tố yếu nhất sẽ trở thành giới hạn trên của toàn bộ niềm tin.",
+      elGapMid: "Có điểm mạnh và điểm yếu rõ ràng. Dùng điểm mạnh làm đòn bẩy để bù cho yếu tố yếu hơn là một chiến lược hiệu quả.",
+      elGapSmall: "Các yếu tố của bạn phát triển khá đồng đều.",
+      noStrong: "Chưa có yếu tố nào đạt mức “Điểm mạnh”, nhưng phát triển yếu tố mạnh nhất (tương đối) của bạn trước là điểm khởi đầu phù hợp.",
+      blockScore: function (k, n, s) { return k + " " + n + " · Hành vi " + s; },
+      allStrong: "Tất cả các yếu tố đều ở mức Điểm mạnh về hành vi. Hãy trau chuốt yếu tố thấp nhất (tương đối) để giữ sự cân bằng.",
+      prio: function (i) { return "Ưu tiên " + i + " · "; },
+      howGap: "Hãy bắt đầu bằng việc xây dựng cơ chế biến điều bạn biết thành hành động. Tuần này, hãy đưa một trong các mục dưới đây vào danh sách kiểm tra cho mỗi cuộc gặp.",
+      howBasic: "Trước hết, hãy hiểu vì sao nên làm như vậy. Đọc phần giải thích trong “Các tình huống nên xem lại”, rồi bắt đầu với mục dễ nhất dưới đây.",
+      wk1: ["Tuần 1 · Quan sát cách bạn đang làm", "Nhớ lại ba cuộc gặp khách hàng gần nhất và ghi lại những tình huống mà hai “hành vi cần thay đổi trước” thực sự xuất hiện. Nhận ra hành vi cần thay đổi qua những tình huống cụ thể là điểm khởi đầu."],
+      wk2: function (k, n, q) { return "Tuần 2–3 · Tập trung cải thiện: " + k + " " + n + " (" + q + ")"; },
+      wk3Review: function (n) { return ["Tuần 3 · Xem lại các phán đoán tình huống", "Đọc " + n + " tình huống trong “Các tình huống nên xem lại”, và khi gặp tình huống tương tự trong cuộc gặp khách hàng thực tế tuần này, hãy chủ động thử cách ứng xử xây dựng nhiều niềm tin hơn. "]; },
+      wk3Alt: function (k, n) { return "Tuần 3 · Củng cố " + k + " " + n; },
+      wk4: function (k, n) { return "Tuần 4 · Phát huy " + k + " " + n + " + làm lại bài đánh giá"; },
+      wk4Tail: " Cuối tuần, hãy làm lại bài đánh giá này và so sánh sự thay đổi của T theo hành vi và khoảng cách biết – làm.",
+      rpHead: function (name) { return "[Kết quả tự đánh giá theo Phương trình niềm tin]" + (name ? " " + name : ""); },
+      rpTD: "T theo hành vi = ", rpTK: "T theo nhận thức = ",
+      rpK: function (n) { return " · Phán đoán tình huống " + n + "/12"; },
+      rpEl: function (k, n, d, lv, kc, q) { return "- " + k + " " + n + ": hành vi " + d + " (" + lv + "), nhận thức " + kc + "/3, " + q; },
+      rpProfile: "Hồ sơ niềm tin: ", rpFix: "Yếu tố ưu tiên cải thiện: ", rpUse: "Điểm mạnh nên phát huy: "
+    },
+    EL: {
+      C: {
+        name: "Uy tín", sub: "", meaning: "Độ chính xác trong lời nói và chuyên môn", speed: "Tương đối nhanh",
+        question: "Có thể tin lời người này không?",
+        levelText: {
+          strong: "Khách hàng tin vào lời nói và chuyên môn của bạn. Đây là tài sản giúp bạn nhanh chóng dẫn dắt cuộc trò chuyện, ngay cả trong lần gặp đầu tiên.",
+          mid: "Chuyên môn cơ bản của bạn được ghi nhận, nhưng chưa đến mức khách hàng cảm thấy “Về chủ đề này, tôi sẽ hỏi người này trước”.",
+          weak: "Nhiều khả năng khách hàng muốn kiểm tra lại những gì bạn nói. Trước khi xây dựng các yếu tố khác, bạn cần củng cố cơ sở cho lời nói của mình."
+        },
+        use: [
+          "Tóm tắt các vấn đề ngành của khách hàng chủ chốt thành bản tin một trang và chia sẻ định kỳ. Vị trí của bạn sẽ chuyển từ “người cung cấp thông tin” sang “người đưa ra góc nhìn”.",
+          "Khi trình bày trường hợp của doanh nghiệp khác hay xu hướng ngành, hãy gắn chúng với tiêu chí ra quyết định của khách hàng (chi phí, rủi ro, tăng trưởng).",
+          "Sau mỗi lời khuyên chuyên môn, luôn kèm một cam kết theo dõi: “Tôi sẽ xác nhận X cho anh/chị trước Y.” Khi đó, Uy tín sẽ lan sang Độ tin cậy (R)."
+        ],
+        caution: "Lưu ý: khi mong muốn thể hiện chuyên môn trở nên quá mạnh, Sự tập trung vào bản thân (S) sẽ tăng. Uy tín không nằm ở việc biết nhiều mà ở cách nói phù hợp với khách hàng.",
+        fix: [
+          "Đọc báo cáo thường niên, tài liệu dành cho nhà đầu tư và báo cáo ngành của ba khách hàng chủ chốt, rồi tự ghi lại ba thách thức mỗi khách hàng phải giải quyết trong năm nay.",
+          "Tạo thói quen kèm một bằng chứng (số liệu, trường hợp thực tế, nguồn) cho mỗi luận điểm chính trong đề xuất và cuộc gặp.",
+          "Khi không biết câu trả lời, hãy nói: “Để tôi xác nhận chính xác và phản hồi anh/chị trước [ngày].” Thẳng thắn nói mình chưa biết sẽ xây dựng uy tín.",
+          "Hãy thử là người đầu tiên nêu ra những trường hợp sản phẩm của mình không phù hợp và các giới hạn của nó. Điểm mạnh nghe đáng tin hơn khi đến từ người dám thừa nhận giới hạn."
+        ]
+      },
+      R: {
+        name: "Độ tin cậy", sub: "", meaning: "Trải nghiệm tích lũy về những lời hứa được giữ", speed: "Cần thời gian",
+        question: "Người này có làm đúng điều đã nói không?",
+        levelText: {
+          strong: "Khách hàng tin rằng điều bạn nói, bạn sẽ làm. Đây là tài sản tích lũy theo thời gian nên không dễ sụp đổ.",
+          mid: "Nhìn chung bạn giữ lời hứa, nhưng có thể còn sơ hở ở những cam kết nhỏ hoặc trong việc quản lý triển khai sau khi ký hợp đồng.",
+          weak: "Khách hàng có thể cảm thấy họ phải tự theo dõi hoặc nhắc lại những lời hứa của bạn. Độ tin cậy sụp đổ trước tiên ở những lời hứa nhỏ, không phải lời hứa lớn."
+        },
+        use: [
+          "Mỗi quý, cùng khách hàng xem lại hồ sơ cam kết (đã hứa gì, khi nào, thực hiện ra sao). Niềm tin vô hình sẽ trở thành kết quả hữu hình.",
+          "Trong các đề xuất lớn hoặc rủi ro cao, hãy trình bày “cách chúng tôi đã giữ lời hứa cho đến nay” như một bằng chứng.",
+          "Dựa trên niềm tin đã có, hãy đề nghị được giới thiệu với các phòng ban hoặc người ra quyết định khác trong tổ chức khách hàng."
+        ],
+        caution: "",
+        fix: [
+          "Trong vòng 24 giờ sau mỗi cuộc gặp, gửi email tóm tắt các thỏa thuận, người phụ trách và thời hạn. Lời hứa được viết ra sẽ được giữ.",
+          "Hứa ít hơn và đặt thời hạn cụ thể. Thay vì “Tôi sẽ gửi sớm”, hãy nói “Tôi sẽ gửi trước 3 giờ chiều thứ Năm”.",
+          "Nếu khó giữ một lời hứa, hãy báo cho khách hàng trước thời hạn và đưa ra phương án thay thế. Trễ hẹn mà không nói gì làm mất niềm tin hơn chính việc trễ hẹn.",
+          "Chuẩn hóa tần suất liên lạc và cách báo cáo để khách hàng có thể đoán trước bước đi của bạn."
+        ]
+      },
+      I: {
+        name: "Sự gần gũi", sub: "", meaning: "Cảm giác an tâm khi chia sẻ điều nhạy cảm", speed: "Khó nhất và mạnh nhất",
+        question: "Nói thật lòng với người này có an toàn không?",
+        levelText: {
+          strong: "Khách hàng kể với bạn những điều họ không nói ở các buổi làm việc chính thức. Đây là tài sản niềm tin mạnh nhất và khó bị đối thủ sao chép nhất.",
+          mid: "Quan hệ công việc thoải mái, nhưng khách hàng chưa đến mức tâm sự những vấn đề nội bộ hay băn khoăn cá nhân.",
+          weak: "Cuộc trò chuyện với khách hàng có lẽ vẫn dừng ở mức trao đổi công việc chính thức. Bạn có nguy cơ bỏ lỡ tiêu chí ra quyết định thực sự của khách hàng."
+        },
+        use: [
+          "Dùng bối cảnh nội bộ mà khách hàng chia sẻ để vẽ ra tiêu chí ra quyết định ngầm và các bên liên quan.",
+          "Trước khi hồ sơ mời thầu chính thức được phát hành, hãy đề nghị cùng tham gia từ giai đoạn khách hàng đang xác định vấn đề.",
+          "Tận dụng mối quan hệ mà những tín hiệu nhạy cảm như thay đổi ngân sách hay tái cơ cấu được chia sẻ sớm với bạn để quản lý rủi ro."
+        ],
+        caution: "Lưu ý: khoảnh khắc khách hàng cảm thấy sự gần gũi đang bị dùng cho thương vụ, nó sẽ sụp đổ ngay lập tức. Chỉ dùng những gì bạn nghe được để giúp khách hàng.",
+        fix: [
+          "Thêm một câu vào các câu hỏi công việc: “Nếu dự án này thành công, điều đó có ý nghĩa gì với anh/chị?” Câu hỏi này giúp bạn hiểu tiêu chí thành công và áp lực cá nhân của khách hàng.",
+          "Trong giới hạn phù hợp, hãy chia sẻ trước thất bại hay băn khoăn của chính mình. Người ta mở lòng với người mở lòng trước.",
+          "Giữ bí mật tuyệt đối những thông tin nhạy cảm bạn nghe được, và thể hiện điều đó bằng hành động. Giữ bí mật là nền tối thiểu của sự gần gũi.",
+          "Khi khách hàng nói về sai lầm hay điểm yếu, đừng phán xét; hãy đáp lại: “Vậy mình cùng xem có thể làm gì nhé.”"
+        ]
+      },
+      S: {
+        name: "Sự tập trung vào bản thân", sub: "", meaning: "Mức độ bạn tập trung vào lợi ích, hình ảnh và nỗi lo của chính mình", speed: "Lộ ra chỉ trong một khoảnh khắc",
+        question: "Rốt cuộc người này đang làm việc cho ai?",
+        levelText: {
+          strong: "Khách hàng cảm thấy bạn làm việc vì họ. Vì mẫu số nhỏ, sức mạnh của C, R và I đến với khách hàng trọn vẹn, thậm chí được khuếch đại.",
+          mid: "Nhìn chung bạn lấy khách hàng làm trung tâm, nhưng vẫn có những lúc áp lực chỉ tiêu hay mong muốn giải thích lộ ra trong cuộc trò chuyện. Vì S là mẫu số, chỉ cần cải thiện một chút cũng làm T tăng nhiều.",
+          weak: "Nhiều khả năng khách hàng cảm thấy “rốt cuộc người này chạy theo con số của riêng họ”. Dù bạn xây dựng C, R và I nhiều đến đâu, mẫu số lớn sẽ chia nhỏ niềm tin của bạn."
+        },
+        use: [
+          "Hãy chứng minh bằng hành động rằng bạn đặt lợi ích khách hàng lên trước, chẳng hạn: “Trường hợp này, một cách tiếp cận khác sẽ phục vụ anh/chị tốt hơn giải pháp của chúng tôi.” Điều đó trở thành niềm tin dài hạn, giá trị hơn doanh thu ngắn hạn.",
+          "Phát triển một người ủng hộ nội bộ trong tổ chức khách hàng, người sẽ lên tiếng cho bạn. Nhận thức “người này đứng về phía chúng ta” là lời giới thiệu mạnh nhất.",
+          "Áp dụng cách trò chuyện lấy khách hàng làm trung tâm khi huấn luyện đội ngũ. Cùng xem lại các tình huống gặp khách hàng thực tế là cách hiệu quả nhất."
+        ],
+        caution: "",
+        fix: [
+          "Đặt mục tiêu “khách hàng nói ít nhất 60% thời gian” trong cuộc gặp, và tự kiểm tra sau đó.",
+          "Trước khi trình bày giải pháp, thêm một bước tóm tắt vấn đề của khách hàng: “Để tôi tóm tắt những gì tôi đã hiểu…”",
+          "Đừng ép thời hạn chỉ tiêu của bạn vào lịch mua hàng của khách hàng. Hãy lập kế hoạch theo quy trình mua hàng của khách hàng.",
+          "Đặt ra tiêu chí riêng để lịch sự từ chối những cơ hội không phù hợp với mình. Đề xuất từ người biết nói “không” sẽ đáng tin hơn."
+        ]
+      }
+    },
+    QUAD: {
+      embodied:  { label: "Thấm nhuần", desc: "Bạn biết nguyên lý và làm theo. Bạn ở mức có thể hướng dẫn người khác về yếu tố này." },
+      gap:       { label: "Khoảng cách biết – làm", desc: "Bạn biết điều đúng nhưng chưa biến thành hành động. Thay vì học thêm, bạn cần cơ chế thực thi (thói quen, danh sách kiểm tra, phản hồi từ đồng nghiệp)." },
+      intuitive: { label: "Theo trực giác", desc: "Bạn làm tốt dù không ý thức về nguyên lý. Diễn đạt thành lời vì sao cách đó hiệu quả sẽ giúp bạn vững vàng khi chịu áp lực và truyền lại cho đồng nghiệp trẻ hơn." },
+      basic:     { label: "Cần nền tảng", desc: "Cả hiểu biết về nguyên lý lẫn hành vi thực tế đều cần củng cố. Trước hết hãy hiểu vì sao, rồi bắt đầu từ một hành động nhỏ." }
+    },
+    DO: {
+      C1: { a: "Tôi dành phần lớn thời gian chuẩn bị gặp khách hàng để đọc thông tin công bố, tin tức và các thay đổi trong tổ chức của khách hàng. Tôi không muốn khách hàng phải nghe lại từ tôi những điều họ đã biết.", b: "Tôi dành phần lớn thời gian chuẩn bị để chỉnh tài liệu đề xuất cho phù hợp với từng loại khách hàng. Tình hình của khách hàng thì nghe trực tiếp trong cuộc gặp là chính xác nhất." },
+      C2: { a: "Kể cả khi chỉ chắc khoảng 80%, tôi vẫn trả lời ngay tại chỗ và sửa phần sai sau. Tôi đã vài lần gửi email đính chính.", b: "Khi chỉ chắc khoảng 80%, tôi chỉ nêu hướng chung tại chỗ và gửi câu trả lời đã xác nhận sau. Đã có lúc khách hàng sốt ruột vì phải chờ." },
+      C3: { a: "Tôi tính các con số hiệu quả trong đề xuất từ chính dữ liệu của khách hàng. Khách hàng cần có thể đánh giá bằng con số của chính họ.", b: "Với các con số hiệu quả trong đề xuất, tôi dùng mức trung bình ngành đã được kiểm chứng và kết quả của các khách hàng tương tự. Có lần khách hàng nói với tôi: “Tình hình bên tôi khác.”" },
+      C4: { a: "Khi khách hàng hỏi về giới hạn của sản phẩm, tôi trả lời chính xác. Nêu ra những điểm yếu họ không hỏi sẽ làm mờ tiêu chí đánh giá của họ.", b: "Tôi nêu ra giới hạn của sản phẩm trước khi khách hàng hỏi. Nếu sau này họ mới biết, họ sẽ nghi ngờ mọi điều tôi đã nói trước đó. Việc này thậm chí từng khiến tôi bị loại khỏi danh sách rút gọn." },
+      R1: { a: "Sau cuộc gặp, tôi gửi bản tóm tắt bằng văn bản những gì đã thống nhất, dù chỉ ngắn gọn. Mỗi người nhớ mọi việc một khác.", b: "Với khách hàng thân, tôi bỏ qua email tóm tắt và xác nhận nhanh qua điện thoại hoặc tin nhắn. Sau đó đã có lúc hai bên phải thống nhất lại vì nhớ khác nhau." },
+      R2: { a: "Khi khách hàng có yêu cầu gấp, câu trả lời đầu tiên của tôi là “Chúng tôi sẽ lo được”, rồi tôi tìm cách. Phần lớn các lần tôi đều làm được thật.", b: "Kể cả với yêu cầu gấp, tôi không hứa thời hạn cho đến khi xác nhận được là khả thi. Việc kiểm tra thường mất khoảng nửa ngày." },
+      R3: { a: "Khi một cam kết có vẻ sắp bị trễ, tôi báo sớm cho khách hàng về khả năng đó, ngay cả khi chưa chắc chắn. Có lúc cuối cùng vẫn xong đúng hạn và tôi đã làm họ lo lắng không cần thiết.", b: "Kể cả khi một cam kết có vẻ sắp bị trễ, tôi không báo cho khách hàng cho đến khi chắc chắn. Có lần tôi báo khi đã chắc chắn, khách hàng hỏi: “Sao bây giờ mới nói?”" },
+      R4: { a: "Sau khi ký hợp đồng, tôi giao việc triển khai cho đội thực hiện và là người có mặt ngay mỗi khi khách hàng gọi. Vai trò rõ ràng thì khách hàng cũng ít bị rối hơn.", b: "Vài tháng đầu sau khi ký hợp đồng, tôi tự kiểm tra việc triển khai dù khách hàng không gọi. Việc đó lấy bớt thời gian tìm khách hàng mới của tôi." },
+      I1: { a: "Tôi giữ cuộc gặp ngắn gọn, tập trung và đúng chương trình. Hiếm khi còn thời gian cho chuyện ngoài chương trình.", b: "Trước khi vào nội dung chính, tôi dành thời gian hỏi khách hàng dạo này đang chịu áp lực từ đâu. Có lúc chúng tôi không kịp bàn hết nội dung." },
+      I2: { a: "Tôi hỏi người phụ trách phía khách hàng xem thương vụ này ảnh hưởng thế nào đến kết quả đánh giá công việc hay công việc của chính họ. Có người hơi bất ngờ trước câu hỏi này.", b: "Trong quan hệ giữa hai công ty, tôi không hỏi những chuyện như kết quả đánh giá công việc cá nhân của người phụ trách. Đó là câu hỏi có thể khiến họ khó xử." },
+      I3: { a: "Với những chủ đề như vấn đề ngân sách hay sự phản đối trong nội bộ, tôi đợi khách hàng tự nêu ra. Khi đến lúc, khách hàng sẽ nói.", b: "Với những chủ đề như vấn đề ngân sách hay sự phản đối trong nội bộ, tôi tự nêu ra khi cần. Tôi cần biết sớm để chuẩn bị." },
+      I4: { a: "Khi có ích, tôi cũng kể với khách hàng về những dự án thất bại hay sai lầm của mình. Tôi muốn họ tránh được những sai lầm tương tự.", b: "Trước khách hàng, tôi luôn thể hiện sự tự tin. Khách hàng cần người giúp họ yên tâm. Dù vậy, đôi khi tôi cảm thấy có khoảng cách với khách hàng." },
+      S1: { a: "Khi nghe khách hàng chia sẻ băn khoăn và thấy điều chúng tôi có thể giải quyết, tôi nêu ra ngay trước khi câu chuyện chuyển sang chủ đề khác. Khách hàng biết giải pháp càng sớm càng tốt.", b: "Kể cả khi thấy điều chúng tôi có thể giải quyết, đôi khi tôi không nhắc đến sản phẩm của mình trong cuộc gặp đó. Trong lúc ấy, đã có lần đối thủ đề xuất trước." },
+      S2: { a: "Vào cuối quý, tôi đưa ra điều kiện quyết định sớm có lợi thật sự cho cả khách hàng. Có khách hàng nhận được điều kiện đó đã hỏi: “Có phải vì bên anh/chị sắp chốt quý không?”", b: "Kể cả vào cuối quý, tôi không đề nghị khách hàng đẩy sớm lịch phê duyệt. Khách hàng hiểu rõ lịch của họ nhất." },
+      S3: { a: "Khi sản phẩm của chúng tôi không phải lựa chọn tốt nhất, tôi giới thiệu sản phẩm của công ty khác hoặc một cách tiếp cận khác. Tôi từng mất đơn hàng của khách hàng sau khi làm vậy.", b: "Kể cả khi sản phẩm của chúng tôi không phải lựa chọn tốt nhất, tôi vẫn đề xuất sản phẩm của mình kèm giải pháp bù đắp, vì đó là thứ tôi hiểu rõ nhất. Đôi khi khách hàng vất vả hơn dự kiến với các giải pháp bù đắp đó." },
+      S4: { a: "Trước khi kết thúc cuộc gặp, tôi đề xuất bước tiếp theo tôi đã dự tính (buổi trình diễn sản phẩm, ngày gửi đề xuất) và đề nghị khách hàng xác nhận ngay. Cuộc gặp không chốt được bước tiếp theo cũng làm mất thời gian của khách hàng.", b: "Trước khi kết thúc cuộc gặp, tôi hỏi trong tổ chức khách hàng cần diễn ra những gì tiếp theo, rồi cùng khách hàng thống nhất bước tiếp theo cho phù hợp. Bước tiếp theo chỉ có ý nghĩa khi phù hợp với quy trình ra quyết định của khách hàng." }
+    },
+    KN: {
+      C1: { sit: "Trong lần gặp đầu tiên, khách hàng hỏi: “Dạo này các công ty trong ngành đang làm thế nào?” Thực tế, cách tiếp cận của công ty bạn là một trong những cách được dùng phổ biến nhất trong ngành.",
+        a: "Cho thấy tỷ lệ áp dụng của từng cách tiếp cận trong ngành, và chỉ ra ngay những loại doanh nghiệp không thật sự phù hợp với cách tiếp cận của bên bạn.",
+        b: "Trước khi trả lời, hỏi xem khách hàng đang dùng cách nào, rồi chọn chia sẻ những trường hợp phù hợp với tình hình của họ.",
+        why: "Dù mục đích là hiểu khách hàng trước khi trả lời, việc đáp lại một câu hỏi trực tiếp bằng một câu hỏi khiến khách hàng cảm thấy bạn đang chọn lọc câu trả lời. Uy tín đến từ việc trả lời đúng điều được hỏi, kể cả những trường hợp cách tiếp cận của bạn không phù hợp. Hỏi về tình hình khách hàng sau khi đã trả lời cũng chưa muộn." },
+      C2: { sit: "Trong một cuộc họp có lãnh đạo cấp cao của khách hàng tham dự, một câu hỏi kỹ thuật được đặt ra. Bạn chắc chắn khoảng 70% về câu trả lời. Không có kỹ sư nào của bên bạn có mặt, và bạn thường liên lạc qua người phụ trách trực tiếp phía khách hàng.",
+        a: "Trả lời trong phạm vi bạn chắc chắn và nói rằng số liệu chi tiết cần kiểm tra; sau đó gửi số liệu đã xác nhận cho người phụ trách trực tiếp như thường lệ, và để họ quyết định có chuyển lên lãnh đạo hay không.",
+        b: "Trả lời trong phạm vi bạn chắc chắn và nói rằng số liệu chi tiết cần kiểm tra; sau đó gửi số liệu đã xác nhận cho người phụ trách trực tiếp, kèm bản tóm tắt để họ chuyển lên lãnh đạo.",
+        why: "Cả hai cách đều đã nói rõ ngay tại chỗ giới hạn hiểu biết của bạn. Khác biệt nằm ở việc câu trả lời đã xác nhận đến được với ai. Vị lãnh đạo nhớ câu trả lời chưa đầy đủ đã nghe trong cuộc họp; nếu việc chuyển tiếp hoàn toàn tùy người phụ trách, không biết câu trả lời có đến được lãnh đạo hay không, và nếu không đến, một ấn tượng thiếu chính xác sẽ còn lại. Uy tín chỉ trọn vẹn khi câu trả lời đến được người đã hỏi, mà không bỏ qua người phụ trách." },
+      C3: { sit: "Khách hàng nhắc rằng đối thủ đang vượt trội ở một tính năng cụ thể. Tính năng đó thực sự tốt hơn ở đối thủ, nhưng bạn đánh giá nó ít quan trọng trong công việc của khách hàng.",
+        a: "Trước tiên nói rằng đối thủ vượt trội ở tính năng đó, rồi dùng số liệu cho thấy tính năng này quan trọng đến đâu trong công việc của khách hàng.",
+        b: "Trước tiên dùng số liệu cho thấy tính năng này quan trọng đến đâu trong công việc của khách hàng, rồi nói thêm rằng đối thủ vượt trội ở tính năng đó.",
+        why: "Hai cách nói cùng một nội dung theo thứ tự khác nhau. Nếu số liệu đến trước, lời thừa nhận theo sau nghe như một sự nhượng bộ miễn cưỡng, và khách hàng cảm thấy bạn đang né tránh. Nếu thừa nhận trước, cùng số liệu đó sẽ nghe như thông tin giúp họ đánh giá chứ không phải lời phản bác." },
+      R1: { sit: "Một khách hàng quan trọng yêu cầu báo giá trước thứ Sáu tuần sau. Trong nội bộ, công việc này mất hai tuần. Khách hàng cho biết đối thủ đã gửi báo giá.",
+        a: "Nhận lời sẽ kịp thứ Sáu và lập tức sắp xếp lại lịch nội bộ. Nói thêm rằng nếu khó khăn, bạn sẽ báo trước vào thứ Tư.",
+        b: "Ngay từ đầu, tách cam kết làm hai: báo giá sơ bộ vào thứ Sáu và báo giá chính thức sau hai tuần. Trong báo giá sơ bộ, đánh dấu các hạng mục có thể thay đổi ở bản chính thức.",
+        why: "Hứa báo trước vào thứ Tư trông có vẻ an toàn, nhưng đó là lời hứa được đưa ra khi biết mình có thể không giữ được. Độ tin cậy được xây dựng khi, ngay cả dưới áp lực cạnh tranh, bạn chia cam kết thành những phần mình giữ được. Khách hàng không nhớ lời hứa lớn hay nhỏ, mà nhớ trải nghiệm lời hứa và kết quả khớp nhau." },
+      R2: { sit: "Bạn đang trong ba tháng đầu làm việc với một khách hàng mới. Thời gian dành cho bán hàng của bạn có hạn.",
+        a: "Ưu tiên xử lý các tài liệu và phản hồi khách hàng yêu cầu mà không chậm trễ dù chỉ một ngày.",
+        b: "Ưu tiên nhanh chóng tạo ra câu chuyện thành công đầu tiên mà lãnh đạo khách hàng có thể nhìn thấy và cảm nhận được.",
+        why: "Thành công lớn để lại ấn tượng, nhưng độ tin cậy được xây dựng từ trải nghiệm lặp lại của những lời hứa nhỏ được giữ. Điều khách hàng kiểm chứng trong ba tháng đầu là “Người này có đoán trước được không?”" },
+      R3: { sit: "Ở cuộc gặp trước, khách hàng tiện miệng hỏi xin một tài liệu tham khảo, và bạn nói: “Tôi sẽ gửi trước thứ Ba tuần sau.” Từ đó khách hàng không nhắc lại, và việc chuẩn bị mất một ngày. Bạn không biết khách hàng có dùng tài liệu đó cho báo cáo nội bộ hay không.",
+        a: "Gửi tài liệu đúng thứ Ba như đã hứa mà không hỏi lại. Dù khách hàng đã quên, chính bạn là người đề nghị, và nếu họ không cần nữa, họ sẽ nói sau khi nhận được.",
+        b: "Trước thứ Ba, hỏi xem họ còn cần tài liệu không, nếu có thì gửi. Bạn không muốn chiếm thời gian của khách hàng bằng tài liệu họ sẽ không dùng.",
+        why: "Hỏi trước xem còn cần không trông có vẻ chu đáo, nhưng điều đó buộc khách hàng phải quyết định lại một lần nữa liệu bạn có nên giữ lời hứa hay không. Nếu bạn gửi đúng ngày đã hứa, khách hàng có thêm một trải nghiệm “người này làm đúng điều đã nói”. Độ tin cậy được xây dựng chính từ những lời hứa nhỏ mà không ai khác theo dõi." },
+      I1: { sit: "Người phụ trách phía khách hàng nói: “Thật lòng mà nói, việc này là do cấp trên ép xuống, nên chính tôi cũng chưa thấy thuyết phục.”",
+        a: "Hỏi: “Trong tình huống đó, điều gì khó khăn nhất với cá nhân anh/chị?”",
+        b: "Đề nghị hỗ trợ: “Vậy để tôi chuẩn bị các câu chuyện thành công và số liệu hiệu quả đầu tư để anh/chị thuyết phục lãnh đạo.”",
+        why: "Đề nghị chuẩn bị tài liệu trông có vẻ tử tế, nhưng điều đó biến sự chưa thuyết phục của người phụ trách thành “cần tài liệu để thuyết phục” và quay ngay lại thương vụ. Sự gần gũi bắt đầu từ khoảnh khắc bạn hỏi về hoàn cảnh của chính người đó." },
+      I2: { sit: "Trong một dịp riêng tư, người phụ trách phía khách hàng tâm sự với bạn về mâu thuẫn với cấp trên của họ. Tuần sau có một cuộc họp mà cấp trên đó sẽ tham dự.",
+        a: "Chuẩn bị trước tài liệu giải quyết các mối quan tâm của cấp trên, nhưng không để lộ rằng bạn đã nghe chuyện. Để người phụ trách khỏi áy náy, không nhắc lại chuyện đó.",
+        b: "Trước cuộc họp, hỏi người phụ trách xem bạn có được đưa những gì đã nghe lần trước vào tài liệu không, và nếu được thì đến mức nào. Nếu họ không đồng ý, loại bỏ hoàn toàn khỏi tài liệu.",
+        why: "Lặng lẽ giúp mà không để lộ trông có vẻ chu đáo, nhưng đó là dùng điều bạn nghe được mà không hỏi ý người đã kể. Khoảnh khắc cấp trên thắc mắc “Sao họ biết được?”, người phụ trách sẽ bị lộ. Sự gần gũi được bảo vệ khi chính người đã kể quyết định điều mình nói được dùng như thế nào." },
+      I3: { sit: "Bạn muốn xây dựng quan hệ gần gũi hơn với một người phụ trách chủ chốt của khách hàng. Người này thích gặp gỡ ngoài giờ làm việc.",
+        a: "Thường xuyên sắp xếp các buổi ăn uống hoặc chơi thể thao mà người đó thích, để có thêm thời gian lắng nghe họ trong không khí thoải mái.",
+        b: "Trong buổi gặp công việc, chủ động chia sẻ trước những lo lắng của bạn về dự án này và những điều bạn chưa chắc chắn.",
+        why: "Thời gian ngoài công việc tạo thiện cảm, nhưng sự gần gũi đến từ trải nghiệm rằng chia sẻ điều nhạy cảm là an toàn, và trải nghiệm đó thường bắt đầu khi một bên chấp nhận rủi ro trước. Khi bạn chia sẻ cả những phần mình chưa chắc chắn, người kia có thể đáp lại ở cùng độ sâu. Riêng một không gian thoải mái thì không làm người ta nói ra suy nghĩ thật." },
+      S1: { sit: "Khách hàng hỏi: “Vậy cứ nói thẳng cho tôi biết sản phẩm này có phù hợp với vấn đề của chúng tôi hay không.” Bạn vẫn chưa hiểu hết tình hình của khách hàng.",
+        a: "Nói ngay phần nào phù hợp và phần nào có thể không, dựa trên những gì đã nghe đến giờ, kèm theo các điều kiện có thể khiến nhận định của bạn thay đổi.",
+        b: "Vì trả lời vội có thể gây hại cho khách hàng, nói rằng bạn sẽ trả lời sau khi hỏi thêm hai, ba câu nữa.",
+        why: "Khi khách hàng muốn có câu trả lời mà bạn vẫn tiếp tục hỏi, điều đó phát đi tín hiệu “ta sẽ làm theo trình tự của tôi”, dù lý do đưa ra là vì khách hàng. Sự tập trung vào bản thân không chỉ lộ ra khi nói quá nhiều mà còn khi cố lái cuộc trò chuyện theo hướng của mình." },
+      S2: { sit: "Bạn chỉ còn thiếu một hợp đồng để đạt chỉ tiêu quý. Khách hàng đang xem xét theo ngân sách quý sau, nhưng nếu quyết định trong quý này, họ còn được chiết khấu 15%.",
+        a: "Tính và đặt cạnh nhau chi phí khi có chiết khấu và chi phí nếu quyết định vào quý sau, rồi để khách hàng tự quyết định.",
+        b: "Khi trình bày điều kiện chiết khấu, nói thẳng rằng đề xuất này cũng gắn với chỉ tiêu quý của chính bạn.",
+        why: "Đưa bảng so sánh và để khách hàng tự quyết trông có vẻ công bằng, nhưng khách hàng vốn đã biết đề xuất này đến vào cuối quý. Động cơ bị che giấu trông lớn hơn ngay khi khách hàng đoán ra. Nếu bạn chủ động nói rõ hoàn cảnh của mình, khách hàng có thể đánh giá điều kiện đúng như bản chất của nó mà không phải đoán động cơ của bạn, và sự tập trung vào bản thân của bạn cũng được cảm nhận thấp hơn tương ứng." },
+      S3: { sit: "Một lãnh đạo cấp cao của công ty bạn sẽ cùng bạn đến gặp khách hàng. Ban lãnh đạo của khách hàng cũng sẽ tham dự.",
+        a: "Thống nhất trước rằng lãnh đạo bên bạn sẽ nói ngắn gọn về những thay đổi trong ngành của khách hàng và tác động đến khách hàng, còn thời gian còn lại thì theo phản ứng của ban lãnh đạo khách hàng.",
+        b: "Chuẩn bị để lãnh đạo bên bạn trình bày chiến lược trung và dài hạn cùng kế hoạch đầu tư của công ty, để ban lãnh đạo khách hàng có đủ cơ sở đánh giá bạn là đối tác lâu dài.",
+        why: "Dù với lý do cung cấp cơ sở để đánh giá bạn là đối tác lâu dài, nếu thời gian bị lấp đầy bằng chuyện về công ty bạn, sự tập trung vào bản thân sẽ lộ ra ở cấp độ tổ chức. Kể cả khi phía bạn là người nói, nếu chủ đề là tương lai của khách hàng, khách hàng sẽ cảm thấy “họ đã chuẩn bị vì chúng ta”." }
+    },
+    GRADES: [
+      { label: "Cố vấn đáng tin cậy", en: "Trusted Advisor", range: "T từ 7.0 trở lên",
+        text: "Bạn gần như là người đầu tiên khách hàng gọi khi họ vừa nhận ra một vấn đề. Ở giai đoạn này, bạn được chọn nhờ góc nhìn và lời khuyên chứ không phải nhờ so sánh giá. Việc tiếp theo là mở rộng niềm tin cá nhân sang đội ngũ của bạn và khắp tổ chức khách hàng, biến nó thành niềm tin ở cấp tổ chức, bền vững ngay cả khi người phụ trách thay đổi." },
+      { label: "Đối tác đáng tin cậy", en: "Trusted Partner", range: "T từ 4.0 đến 6.99",
+        text: "Khách hàng tin và làm việc với bạn, nhưng bạn chưa phải là người đầu tiên họ chia sẻ những băn khoăn mang tính chiến lược. Nếu tập trung nâng yếu tố yếu nhất, bạn có thể tiến lên giai đoạn Cố vấn." },
+      { label: "Quan hệ giao dịch", en: "Transactional", range: "T từ 2.0 đến 3.99",
+        text: "Nhiều khả năng khách hàng xem bạn là nhà cung cấp họ gọi khi cần. Ở giai đoạn này, báo giá cạnh tranh và đàm phán giá chi phối mối quan hệ. Giảm mẫu số (S) là cách nhanh nhất để thoát ra." },
+      { label: "Niềm tin gặp rủi ro", en: "Trust at Risk", range: "T dưới 2.0",
+        text: "Khách hàng có thể nghi ngờ ý định của bạn hoặc cảm thấy lời nói và hành động của bạn không khớp nhau. Trước khi đưa ra đề xuất mới, hãy kiểm tra Sự tập trung vào bản thân (S) trước, rồi bắt đầu lại bằng việc giữ đúng những lời hứa nhỏ." }
+    ],
+    PROFILE: {
+      balanced: { label: "Cố vấn cân bằng", text: "Uy tín, Độ tin cậy và Sự gần gũi đều cao và đồng đều trong hành vi của bạn. Khách hàng tin lời bạn, tin vào lời hứa của bạn và thậm chí chia sẻ suy nghĩ thật. Sự cân bằng này là điểm khác biệt mà đối thủ khó sao chép." },
+      foundation: { label: "Đang xây nền tảng", text: "Cả ba yếu tố đều ở mức thấp tương đương nhau. Đây là dấu hiệu cho thấy quan hệ với khách hàng vẫn gần với giao dịch công việc. Hãy bắt đầu bằng việc giữ đúng một lời hứa nhỏ bạn có thể đưa ra ngay hôm nay (R) và lắng nghe khách hàng đến cùng (S)." },
+      even: { label: "Phát triển đồng đều", text: "Ba yếu tố ở mức tương đương, nên bạn không có vũ khí rõ ràng nhưng cũng không có điểm yếu rõ ràng. Chủ động phát triển một yếu tố thành thế mạnh đặc trưng sẽ cho khách hàng một lý do để nhớ đến bạn." },
+      C: { label: "Chuyên gia", text: "Khách hàng tin vào kiến thức và nhận định của bạn. Nhưng niềm tin đang dồn vào lời nói của bạn; nếu không mở rộng sang hồ sơ giữ lời hứa (R) và những mối quan hệ nơi khách hàng chia sẻ suy nghĩ thật (I), bạn có thể chỉ dừng lại ở “một người bán hàng biết nhiều”." },
+      R: { label: "Người thực thi", text: "Khách hàng tin rằng điều bạn nói sẽ làm, bạn sẽ làm. Nếu mở rộng niềm tin này bằng góc nhìn (C) và những cuộc trò chuyện sâu hơn (I), bạn có thể đi từ “một nhà cung cấp đáng tin” lên “một cố vấn cùng khách hàng suy nghĩ thấu đáo vấn đề”." },
+      I: { label: "Người xây dựng quan hệ", text: "Khách hàng mở lòng và kể cho bạn những chuyện nội bộ. Đó là tài sản mạnh nhất của bạn, nhưng nếu không có chuyên môn (C) và sự thực hiện đến nơi đến chốn (R) phía sau, bạn có nguy cơ trở thành “người dễ mến, nhưng không phải người để giao việc quan trọng”." },
+      sWeak: " Và lúc này, trên hết, Sự tập trung vào bản thân (S) cao đang chia nhỏ những điểm mạnh đó. Giảm mẫu số là ưu tiên hàng đầu.",
+      sStrong: " Nhờ Sự tập trung vào bản thân (S) thấp, những điểm mạnh này đến với khách hàng trọn vẹn."
+    }
+  };
+
+  // ================= 공통 데이터 (모든 언어 동일) =================
+  // 문항 ID, 요소, 신뢰 쪽/정답 키, 문항 순서, 채점 규칙은 한 곳에만 둔다.
+  var ORDER = ["C", "R", "I", "S"];
+  var REVERSE = { C: false, R: false, I: false, S: true };
+  var QUAD_BADGE = { embodied: "success", gap: "danger", intuitive: "accent", basic: "warning" };
+  // Part 1: trust = 신뢰 방정식에 부합하는 쪽 (S는 '자기중심성이 낮은 쪽')
+  var DO_KEY = {
+    C1: { el: "C", trust: "A" }, C2: { el: "C", trust: "B" }, C3: { el: "C", trust: "A" }, C4: { el: "C", trust: "B" },
+    R1: { el: "R", trust: "A" }, R2: { el: "R", trust: "B" }, R3: { el: "R", trust: "A" }, R4: { el: "R", trust: "B" },
+    I1: { el: "I", trust: "B" }, I2: { el: "I", trust: "A" }, I3: { el: "I", trust: "B" }, I4: { el: "I", trust: "A" },
+    S1: { el: "S", trust: "B" }, S2: { el: "S", trust: "B" }, S3: { el: "S", trust: "A" }, S4: { el: "S", trust: "B" }
+  };
+  var DO_SEQ = ["C1","S1","R1","I1","R2","C2","S2","I2","I3","R3","S3","C3","C4","I4","R4","S4"];
+  // Part 2: correct = 신뢰를 더 높이는 대응
+  var KN_KEY = {
+    C1: { el: "C", correct: "A" }, C2: { el: "C", correct: "B" }, C3: { el: "C", correct: "A" },
+    R1: { el: "R", correct: "B" }, R2: { el: "R", correct: "A" }, R3: { el: "R", correct: "A" },
+    I1: { el: "I", correct: "A" }, I2: { el: "I", correct: "B" }, I3: { el: "I", correct: "B" },
+    S1: { el: "S", correct: "A" }, S2: { el: "S", correct: "B" }, S3: { el: "S", correct: "A" }
+  };
+  var KN_SEQ = ["C1","R1","S1","I1","C2","S2","R2","I2","S3","C3","I3","R3"];
+  var GRADE_RULE = [ { min: 7.0, badge: "success" }, { min: 4.0, badge: "accent" }, { min: 2.0, badge: "warning" }, { min: -Infinity, badge: "danger" } ];
+
+  // ================= 언어 =================
+  var LANGS = Object.keys(I18N);
+  var lang = (function () {
+    var q = null;
+    try { q = new URLSearchParams(location.search).get("lang"); } catch (err) {}
+    if (!(q && I18N[q])) { try { q = (location.hash || "").replace("#", ""); } catch (err) {} }
+    return q && I18N[q] ? q : "ko"; // 시험 운영판: 기본 언어 한국어 (#vi, #en 으로 시작 언어 지정)
+  })();
+  function D() { return I18N[lang]; }
+  function T() { return I18N[lang].t; }
+  function EL(k) { return I18N[lang].EL[k]; }
+  function QUADL(q) { return I18N[lang].QUAD[q]; }
+  function GRADE(i) { var g = I18N[lang].GRADES[i]; return { label: g.label, en: g.en, range: g.range, text: g.text, badge: GRADE_RULE[i].badge }; }
+  function DOT(id) { return I18N[lang].DO[id]; }
+  function KNT(id) { return I18N[lang].KN[id]; }
+
+  var Q = [];
+  DO_SEQ.forEach(function (id) { Q.push({ part: "do", id: id, el: DO_KEY[id].el }); });
+  KN_SEQ.forEach(function (id) { Q.push({ part: "kn", id: id, el: KN_KEY[id].el }); });
+  var TOTAL = Q.length;
+  var DO_COUNT = DO_SEQ.length;
+  var answers = new Array(TOTAL).fill(null); // do: 1..4 (1 = A에 매우 가깝다, 4 = B에 매우 가깝다), kn: "A" | "B"
+  var part1Locked = false;
+
+  var questionsEl = document.getElementById("questions");
+  var surveyView = document.getElementById("surveyView");
+  var resultView = document.getElementById("resultView");
+  var bottomBar = document.getElementById("bottomBar");
+  var bbProgressEl = document.getElementById("bbProgress");
+  var bbTrackFillEl = document.getElementById("bbTrackFill");
+  var toastEl = document.getElementById("toast");
+  var nameEl = document.getElementById("respName");
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function r1(x) { return Math.round(x * 10 + 1e-9) / 10; }
+  function r2(x) { return Math.round(x * 100 + 1e-9) / 100; }
+  function f1(x) { return r1(x).toFixed(1); }
+  function f2(x) { return r2(x).toFixed(2); }
+  function qn(idx) { return "Q" + String(idx + 1).padStart(2, "0"); }
+
+  function part1Answered() {
+    var n = 0;
+    for (var i = 0; i < DO_COUNT; i++) if (answers[i] !== null) n++;
+    return n;
+  }
+
+  function applyStatic() {
+    var d = D();
+    document.documentElement.lang = d.htmlLang;
+    document.title = d.ui.title;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.innerHTML = d.ui[el.getAttribute("data-i18n")]; });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) { el.setAttribute("placeholder", d.ui[el.getAttribute("data-i18n-ph")]); });
+    document.querySelectorAll(".lang-switch button").forEach(function (b) {
+      var on = b.getAttribute("data-lang") === lang;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function buildQuestions() {
+    var t = T();
+    var html = '<section class="category" id="part1"><div class="category-head"><span class="category-name">' + t.p1Name + '</span><span class="category-count">' + t.p1Count + '</span></div>' +
+      '<div class="part-intro">' + t.p1Intro + '</div>';
+    Q.forEach(function (q, idx) {
+      if (q.part === "kn" && (idx === 0 || Q[idx - 1].part === "do")) {
+        html += '</section>' +
+          '<div class="gate" id="gate"><p id="gateText"></p><button class="btn primary" id="gateBtn" type="button">' + t.gateBtn + '</button></div>' +
+          '<section class="category" id="part2" hidden><div class="category-head"><span class="category-name">' + t.p2Name + '</span><span class="category-count">' + t.p2Count + '</span></div>' +
+          '<div class="part-intro">' + t.p2Intro + '</div>';
+      }
+      var num = qn(idx);
+      if (q.part === "do") {
+        var d = DOT(q.id);
+        html += '<div class="qcard" data-idx="' + idx + '" data-qid="P1-' + q.id + '" data-answered="0"><div class="qnum">' + num + '</div>' +
+          '<div class="pair"><div class="opt"><span class="tag">A</span><span>' + escapeHtml(d.a) + '</span></div>' +
+          '<div class="opt"><span class="tag">B</span><span>' + escapeHtml(d.b) + '</span></div></div>' +
+          '<div class="fc" role="radiogroup" aria-label="' + t.aria(num) + '">';
+        for (var v = 1; v <= 4; v++) html += '<button type="button" data-idx="' + idx + '" data-val="' + v + '">' + t.fcLabels[v - 1] + '</button>';
+        html += '</div></div>';
+      } else {
+        var k = KNT(q.id);
+        html += '<div class="qcard" data-idx="' + idx + '" data-qid="P2-' + q.id + '" data-answered="0"><div class="qnum">' + num + '</div>' +
+          '<p class="situation"><b>' + t.sitLabel + '</b> · ' + escapeHtml(k.sit) + '</p>' +
+          '<div class="pair" role="radiogroup" aria-label="' + t.aria(num) + '">' +
+          '<button type="button" class="opt" data-idx="' + idx + '" data-val="A"><span class="tag">A</span><span>' + escapeHtml(k.a) + '</span></button>' +
+          '<button type="button" class="opt" data-idx="' + idx + '" data-val="B"><span class="tag">B</span><span>' + escapeHtml(k.b) + '</span></button></div></div>';
+      }
+    });
+    html += '</section>';
+    questionsEl.innerHTML = html;
+  }
+
+  questionsEl.addEventListener("click", function (e) {
+    if (e.target.closest("#gateBtn")) { lockPart1(); return; }
+    var b = e.target.closest("button[data-val]");
+    if (!b) return;
+    var idx = parseInt(b.getAttribute("data-idx"), 10), v = b.getAttribute("data-val");
+    if (Q[idx].part === "do" && part1Locked) return;
+    answers[idx] = Q[idx].part === "do" ? parseInt(v, 10) : v;
+    render();
+  });
+
+  function lockPart1() {
+    var n = part1Answered();
+    if (n < DO_COUNT) {
+      var first = answers.indexOf(null);
+      showToast(T().toastP1Lock(DO_COUNT - n, qn(first)));
+      return;
+    }
+    part1Locked = true;
+    render();
+    var p2 = document.getElementById("part2");
+    if (p2 && p2.scrollIntoView) p2.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------------- 채점 (v4와 동일) ----------------
+  // Part 1 문항 점수 g(1~4): 신뢰 쪽 문장에 '매우 가깝다' 4, '조금 더' 3, 반대쪽 '조금 더' 2, '매우' 1
+  // 행동 '좋음' 점수 = 1 + (g 평균 - 1) x 3   (1~10, 소수 첫째 자리 반올림)
+  // Part 2 인식 '좋음' 점수 = 1 + 9 x (정답 수 / 3)   (1, 4, 7, 10)
+  // 요소 점수: C·R·I = 좋음 점수, S = 11 - 좋음 점수 (S는 낮을수록 좋음)
+  // T(행동) = (C+R+I)/S [행동 점수], T(인식) = (C+R+I)/S [인식 점수]
+  // 수준(행동 좋음 기준): 7.75 이상 강점 / 5.5 이상 보통 / 미만 개선 필요
+  // 앎-행동 유형: 인식 높음 = 3문항 중 2개 이상 정답, 행동 높음 = 행동 좋음 7.75 이상(강점)
+  function compute() {
+    var gs = { C: 0, R: 0, I: 0, S: 0 }, kc = { C: 0, R: 0, I: 0, S: 0 }, wrong = [], doItems = [];
+    Q.forEach(function (q, idx) {
+      var v = answers[idx];
+      if (q.part === "do") {
+        var g = DO_KEY[q.id].trust === "A" ? 5 - v : v;
+        gs[q.el] += g;
+        doItems.push({ id: q.id, el: q.el, g: g, seq: idx });
+      } else {
+        if (v === KN_KEY[q.id].correct) kc[q.el] += 1; else wrong.push({ id: q.id, el: q.el, chose: v, seq: idx });
+      }
+    });
+    var res = { el: {}, wrong: wrong };
+    ORDER.forEach(function (k) {
+      var gavg = gs[k] / 4;
+      var dGood = r1(1 + (gavg - 1) * 3);
+      var kGood = r1(1 + 9 * kc[k] / 3);
+      var level = dGood >= 7.75 ? "strong" : (dGood >= 5.5 ? "mid" : "weak");
+      var kHigh = kc[k] >= 2, dHigh = dGood >= 7.75;
+      var quad = kHigh && dHigh ? "embodied" : (kHigh ? "gap" : (dHigh ? "intuitive" : "basic"));
+      res.el[k] = {
+        dGood: dGood, kGood: kGood, kCorrect: kc[k], level: level, quad: quad,
+        d: REVERSE[k] ? r1(11 - dGood) : dGood,
+        k: REVERSE[k] ? r1(11 - kGood) : kGood,
+        gap: r1(kGood - dGood)
+      };
+    });
+    var e = res.el;
+    res.numD = r1(e.C.d + e.R.d + e.I.d); res.SD = e.S.d; res.TD = r2(res.numD / res.SD);
+    res.numK = r1(e.C.k + e.R.k + e.I.k); res.SK = e.S.k; res.TK = r2(res.numK / res.SK);
+    for (var gi = 0; gi < GRADE_RULE.length; gi++) { if (res.TD >= GRADE_RULE[gi].min) { res.gradeIdx = gi; break; } }
+    res.kTotal = kc.C + kc.R + kc.I + kc.S;
+
+    res.rank = ORDER.slice().sort(function (a, b) {
+      var d = e[b].dGood - e[a].dGood;
+      return d !== 0 ? d : ORDER.indexOf(a) - ORDER.indexOf(b);
+    });
+    var cri = ["C", "R", "I"].slice().sort(function (a, b) {
+      var d = e[a].d - e[b].d;
+      return d !== 0 ? d : ["C","R","I"].indexOf(a) - ["C","R","I"].indexOf(b);
+    });
+    res.weakCRI = cri[0];
+    res.sCanDrop = res.SD > 1.0;
+    res.gainNum = r2(Math.min(res.numD + 1, 30) / res.SD - res.TD);
+    res.gainS = res.sCanDrop ? r2(res.numD / Math.max(res.SD - 1, 1) - res.TD) : 0;
+
+    var sorted = doItems.slice().sort(function (a, b) { return b.g - a.g || a.seq - b.seq; });
+    res.topItems = sorted.slice(0, 2);
+    res.bottomItems = doItems.slice().sort(function (a, b) { return a.g - b.g || a.seq - b.seq; }).slice(0, 2);
+
+    var gapEls = ORDER.filter(function (k) { return e[k].gap > 0; }).sort(function (a, b) { return e[b].gap - e[a].gap || ORDER.indexOf(a) - ORDER.indexOf(b); });
+    res.maxGapEl = gapEls.length ? gapEls[0] : null;
+
+    res.profileKey = profileKey(e);
+    return res;
+  }
+
+  function profileKey(e) {
+    var max = Math.max(e.C.d, e.R.d, e.I.d), min = Math.min(e.C.d, e.R.d, e.I.d);
+    var top = ["C", "R", "I"].filter(function (k) { return e[k].d === max; })[0];
+    if (max - min <= 1.0 && min >= 7.75) return "balanced";
+    if (max - min <= 1.0 && max < 5.5) return "foundation";
+    if (max - min <= 1.0) return "even";
+    return top;
+  }
+  function profileText(res) {
+    var P = D().PROFILE, p = P[res.profileKey], text = p.text;
+    if (res.el.S.level === "weak") text += P.sWeak;
+    else if (res.el.S.level === "strong") text += P.sStrong;
+    return { label: p.label, text: text };
+  }
+
+  function trustSentence(item) {
+    var d = DOT(item.id);
+    return DO_KEY[item.id].trust === "A" ? d.a : d.b;
+  }
+  function otherSentence(item) {
+    var d = DOT(item.id);
+    return DO_KEY[item.id].trust === "A" ? d.b : d.a;
+  }
+
+  function levelLabel(k, level) {
+    var L = T().level;
+    if (k === "S") return level === "strong" ? L.sStrong : (level === "mid" ? L.mid : L.sWeak);
+    return L[level];
+  }
+  function levelBadge(k, level) {
+    var cls = { strong: "success", mid: "warning", weak: "danger" }[level];
+    return '<span class="badge ' + cls + '">' + levelLabel(k, level) + '</span>';
+  }
+  function quadBadge(q) { return '<span class="badge ' + QUAD_BADGE[q] + '">' + QUADL(q).label + '</span>'; }
+  function levelColor(level) { return level === "strong" ? "success" : (level === "mid" ? "warning" : "danger"); }
+  function elName(k) { return k + " " + EL(k).name; }
+
+  // ---------------- 렌더링 ----------------
+  var last = null;
+
+  function render() {
+    var t = T();
+    var answeredCount = answers.filter(function (a) { return a !== null; }).length;
+    questionsEl.querySelectorAll(".qcard").forEach(function (card) {
+      var idx = parseInt(card.getAttribute("data-idx"), 10);
+      var val = answers[idx];
+      var lockedCard = Q[idx].part === "do" && part1Locked;
+      card.setAttribute("data-answered", val !== null ? "1" : "0");
+      card.querySelectorAll("button[data-val]").forEach(function (btn) {
+        var on = val !== null && btn.getAttribute("data-val") == String(val);
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.disabled = lockedCard;
+      });
+    });
+    var p1 = document.getElementById("part1"), p2 = document.getElementById("part2");
+    var gate = document.getElementById("gate"), gateText = document.getElementById("gateText"), gateBtn = document.getElementById("gateBtn");
+    if (p1) p1.classList.toggle("part-locked", part1Locked);
+    if (p2) p2.hidden = !part1Locked;
+    if (gate) {
+      gate.classList.toggle("done", part1Locked);
+      if (part1Locked) {
+        gateText.innerHTML = t.gateLocked;
+        gateBtn.hidden = true;
+      } else {
+        var n = part1Answered();
+        gateText.innerHTML = n < DO_COUNT ? t.gateCount(n, DO_COUNT) : t.gateReady;
+        gateBtn.hidden = false;
+        gateBtn.disabled = n < DO_COUNT;
+      }
+    }
+    bbProgressEl.textContent = t.progress(TOTAL, answeredCount);
+    bbTrackFillEl.style.width = ((answeredCount / TOTAL) * 100) + "%";
+  }
+
+  function tile(label, num, sub, isText) {
+    return '<div class="stat-tile"><div class="st-label">' + label + '</div><div class="st-num' + (isText ? ' st-text' : '') + '">' + escapeHtml(num) + '</div>' + (sub ? '<div class="st-avg">' + sub + '</div>' : '') + '</div>';
+  }
+
+  function renderResult() {
+    var t = T();
+    var res = compute();
+    last = res;
+    var e = res.el;
+    var grade = GRADE(res.gradeIdx);
+    var prof = profileText(res);
+    var name = nameEl.value.trim();
+    document.getElementById("resultTitle").textContent = t.resultTitle(name);
+    document.getElementById("resultDate").textContent = t.date(new Date());
+
+    // FACTS
+    document.getElementById("formulaBox").innerHTML =
+      '<div class="formula"><span class="f-label">' + t.fD + '</span><span class="t-big" id="tValue">' + f2(res.TD) + '</span><span class="eq">=</span>' +
+      '<span class="frac"><span class="num">' + f1(e.C.d) + ' + ' + f1(e.R.d) + ' + ' + f1(e.I.d) + '</span><span class="den">' + f1(e.S.d) + '</span></span></div>' +
+      '<div class="grade-side"><span class="badge ' + grade.badge + '" id="gradeBadge">' + escapeHtml(grade.label) + '</span><div class="g-range">' + t.gradeSub(grade) + '</div></div>';
+    document.getElementById("formulaBoxK").innerHTML =
+      '<div class="formula"><span class="f-label">' + t.fK + '</span><span class="t-mid" id="tkValue">' + f2(res.TK) + '</span><span class="eq">=</span>' +
+      '<span class="frac"><span class="num">' + f1(e.C.k) + ' + ' + f1(e.R.k) + ' + ' + f1(e.I.k) + '</span><span class="den">' + f1(e.S.k) + '</span></span></div>' +
+      '<div class="grade-side"><div class="g-range" style="margin:0;">' + t.kTotal(res.kTotal) + '</div></div>';
+
+    var bh = "";
+    ORDER.forEach(function (k) {
+      var x = e[k];
+      var lb = t.lowerBetter.replace(/^ · /, "");
+      var small = EL(k).sub ? EL(k).sub + (k === "S" ? t.lowerBetter : "") : (k === "S" ? lb : "");
+      bh += '<div class="bar-row"><div class="bar-label">' + elName(k) + '<small>' + small + '</small></div><div class="bar-pair">' +
+        '<div class="bar-line"><span class="bl">' + t.barD + '</span><div class="bar-track"><div class="bar-fill ' + levelColor(x.level) + '" style="width:' + (x.d * 10) + '%"></div></div><span class="bar-val" data-el="' + k + '">' + f1(x.d) + '</span></div>' +
+        '<div class="bar-line"><span class="bl">' + t.barK + '</span><div class="bar-track"><div class="bar-fill know" style="width:' + (x.k * 10) + '%"></div></div><span class="bar-val k" data-elk="' + k + '">' + f1(x.k) + '</span></div>' +
+        '</div></div>';
+    });
+    document.getElementById("bars").innerHTML = bh;
+
+    var strongest = res.rank[0], weakest = res.rank[3];
+    document.getElementById("statGrid").innerHTML =
+      tile(t.tileTD, f2(res.TD), t.tileTDsub) +
+      tile(t.tileTK, f2(res.TK), t.tileGap((res.TK - res.TD >= 0 ? "+" : "") + f2(res.TK - res.TD))) +
+      tile(t.tileStrong, elName(strongest), "", true) +
+      tile(t.tileWeak, elName(weakest), "", true);
+
+    // CONTEXT
+    document.getElementById("gradeLabel").textContent = t.gradeLabel(grade);
+    document.getElementById("gradeText").textContent = grade.text;
+    var th = '<thead><tr><th>' + t.th[0] + '</th><th class="num-cell">' + t.th[1] + '</th><th>' + t.th[2] + '</th><th class="num-cell">' + t.th[3] + '</th><th>' + t.th[4] + '</th><th>' + t.th[5] + '</th><th>' + t.th[6] + '</th></tr></thead><tbody>';
+    ORDER.forEach(function (k) {
+      th += '<tr><td><b>' + elName(k) + '</b><br><span style="color:var(--ink-faint);font-size:11px;">' + EL(k).meaning + '</span></td>' +
+        '<td class="num-cell">' + f1(e[k].d) + '</td><td>' + levelBadge(k, e[k].level) + '</td>' +
+        '<td class="num-cell">' + e[k].kCorrect + '/3</td><td data-quad="' + k + '">' + quadBadge(e[k].quad) + '</td>' +
+        '<td class="wrap-cell" style="min-width:140px;">"' + EL(k).question + '"</td>' +
+        '<td class="wrap-cell">' + escapeHtml(EL(k).levelText[e[k].level]) + '</td></tr>';
+    });
+    document.getElementById("elementTable").innerHTML = th + '</tbody>';
+
+    // INSIGHTS
+    document.getElementById("profileLabel").textContent = t.profileLabel(prof.label);
+    document.getElementById("profileText").textContent = prof.text;
+
+    var cells = { intuitive: [], embodied: [], basic: [], gap: [] };
+    ORDER.forEach(function (k) { cells[e[k].quad].push(elName(k)); });
+    function cell(q) {
+      return '<div class="cell' + (q === "gap" && cells.gap.length ? ' hl' : '') + '"><div class="cl">' + QUADL(q).label + '</div><div class="ce">' + (cells[q].length ? cells[q].join(", ") : "–") + '</div></div>';
+    }
+    var quadHtml = '<div class="quad"><div class="ax">' + t.axDH + '</div>' + cell("intuitive") + cell("embodied") +
+      '<div class="ax">' + t.axDL + '</div>' + cell("basic") + cell("gap") +
+      '<div></div><div class="ax">' + t.axKL + '</div><div class="ax">' + t.axKH + '</div></div>';
+    var gapText;
+    var tGap = r2(res.TK - res.TD);
+    if (cells.gap.length) gapText = t.gapHas(cells.gap.join(", "));
+    else if (cells.basic.length) gapText = t.gapBasic(cells.basic.join(", "));
+    else gapText = t.gapNone;
+    if (tGap >= 1) gapText += t.tGapPos(f2(res.TK), f2(res.TD), f2(tGap));
+    else if (tGap <= -1) gapText += t.tGapNeg(f2(-tGap));
+    else gapText += t.tGapSmall(f2(Math.abs(tGap)));
+
+    var lev, wk = res.weakCRI, wn = EL(res.weakCRI).name;
+    if (!res.sCanDrop && res.numD >= 30) {
+      lev = t.levMax;
+    } else if (!res.sCanDrop) {
+      lev = t.levSMin(wk, wn, f2(res.gainNum));
+    } else {
+      var ratio = res.gainNum > 0 ? res.gainS / res.gainNum : 0;
+      lev = t.levBase(f2(res.gainS), f2(res.gainNum));
+      if (ratio >= 1.2) lev += t.levDen(ratio.toFixed(1));
+      else if (ratio <= 0.8) lev += t.levNum(wk, wn);
+      else lev += t.levBoth(wk, wn);
+    }
+
+    var topHtml = res.topItems.map(function (it) { return '<li>' + escapeHtml(trustSentence(it)) + '</li>'; }).join("");
+    var botHtml = res.bottomItems.map(function (it) { return '<li>' + t.nowLbl + escapeHtml(otherSentence(it)) + '<br>' + t.dirLbl + '<b>' + escapeHtml(trustSentence(it)) + '</b></li>'; }).join("");
+
+    var reviewHtml;
+    if (res.wrong.length === 0) {
+      reviewHtml = '<p>' + t.reviewAll + '</p>';
+    } else {
+      reviewHtml = '<p style="margin-bottom:10px;">' + t.reviewSome(res.wrong.length) + '</p>' +
+        res.wrong.map(function (w) {
+          var k = KNT(w.id);
+          var good = KN_KEY[w.id].correct === "A" ? k.a : k.b;
+          return '<div class="review"><p class="rq">[' + elName(w.el) + '] ' + escapeHtml(k.sit) + '</p>' +
+            '<p class="ra">' + t.reviewGood + escapeHtml(good) + '</p><p class="rw">' + escapeHtml(k.why) + '</p></div>';
+        }).join("");
+    }
+
+    var dd = e[strongest].dGood - e[weakest].dGood;
+    document.getElementById("insightGrid").innerHTML =
+      '<div class="insight wide"><h3>' + t.hGap + '</h3><p id="gapText">' + gapText + '</p>' + quadHtml + '</div>' +
+      '<div class="insight"><h3>' + t.hLever + '</h3><p id="leverText">' + lev + '</p></div>' +
+      '<div class="insight"><h3>' + t.hElGap + '</h3><p>' + t.elGap(strongest, EL(strongest).name, weakest, EL(weakest).name, f1(dd)) +
+        (dd >= 3 ? t.elGapBig : (dd >= 1.5 ? t.elGapMid : t.elGapSmall)) + '</p></div>' +
+      '<div class="insight"><h3>' + t.hTop + '</h3><ul>' + topHtml + '</ul></div>' +
+      '<div class="insight"><h3>' + t.hBot + '</h3><ul>' + botHtml + '</ul></div>' +
+      '<div class="insight wide" id="reviewBox"><h3>' + t.hReview + '</h3>' + reviewHtml + '</div>';
+
+    // ACTIONS: 강점
+    var strongEls = res.rank.filter(function (k) { return e[k].level === "strong"; });
+    var sh = "";
+    if (strongEls.length === 0) { strongEls = [res.rank[0]]; sh = '<p style="font-size:12.5px;color:var(--ink-muted);margin:0 0 12px;">' + escapeHtml(t.noStrong) + '</p>'; }
+    strongEls.forEach(function (k) {
+      sh += '<div class="el-block strength"><div class="el-head"><h3>' + t.blockScore(k, EL(k).name, f1(e[k].d)) + '</h3><div class="bset">' + levelBadge(k, e[k].level) + quadBadge(e[k].quad) + '</div></div>' +
+        '<p>' + escapeHtml(EL(k).levelText[e[k].level]) + '</p>' +
+        (e[k].quad === "intuitive" ? '<p class="quad-line">' + escapeHtml(QUADL("intuitive").desc) + '</p>' : '') +
+        '<ol>' + EL(k).use.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join("") + '</ol>' +
+        (EL(k).caution ? '<p class="caution">' + escapeHtml(EL(k).caution) + '</p>' : '') + '</div>';
+    });
+    document.getElementById("strengthBlocks").innerHTML = sh;
+
+    // ACTIONS: 개선
+    var impEls = res.rank.slice().reverse().filter(function (k) { return e[k].level !== "strong"; });
+    var ih = "";
+    if (impEls.length === 0) { impEls = [res.rank[3]]; ih = '<p style="font-size:12.5px;color:var(--ink-muted);margin:0 0 12px;">' + escapeHtml(t.allStrong) + '</p>'; }
+    impEls.forEach(function (k, i) {
+      var q = e[k].quad;
+      var how = q === "gap" ? t.howGap : (q === "basic" ? t.howBasic : QUADL(q).desc);
+      ih += '<div class="el-block improve"><div class="el-head"><h3>' + t.prio(i + 1) + t.blockScore(k, EL(k).name, f1(e[k].d)) + '</h3><div class="bset">' + levelBadge(k, e[k].level) + quadBadge(q) + '</div></div>' +
+        '<p>' + escapeHtml(EL(k).levelText[e[k].level]) + '</p>' +
+        '<p class="quad-line"><b>' + QUADL(q).label + ':</b> ' + escapeHtml(how) + '</p>' +
+        '<ol>' + EL(k).fix.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join("") + '</ol></div>';
+    });
+    document.getElementById("improveBlocks").innerHTML = ih;
+
+    // 30일 계획
+    var f1k = res.rank[3], f2k = res.rank[2], sk = res.rank[0];
+    var week3;
+    if (res.wrong.length) { var w3 = t.wk3Review(res.wrong.length); week3 = [w3[0], w3[1] + EL(f2k).fix[0]]; }
+    else week3 = [t.wk3Alt(f2k, EL(f2k).name), EL(f2k).fix[0]];
+    var plan = [
+      t.wk1,
+      [t.wk2(f1k, EL(f1k).name, QUADL(e[f1k].quad).label), EL(f1k).fix[0] + " " + EL(f1k).fix[1]],
+      week3,
+      [t.wk4(sk, EL(sk).name), EL(sk).use[0] + t.wk4Tail]
+    ];
+    document.getElementById("planList").innerHTML = plan.map(function (p, i) {
+      return '<div class="step-item"><p class="step-title"><span class="step-num">' + (i + 1) + '</span>' + escapeHtml(p[0]) + '</p><p class="step-text">' + escapeHtml(p[1]) + '</p></div>';
+    }).join("");
+  }
+
+  function buildReportText() {
+    var res = last; if (!res) return "";
+    var t = T(), e = res.el, L = [];
+    var grade = GRADE(res.gradeIdx), prof = profileText(res);
+    var name = nameEl.value.trim();
+    L.push(t.rpHead(name));
+    L.push(t.rpTD + "(" + f1(e.C.d) + " + " + f1(e.R.d) + " + " + f1(e.I.d) + ") / " + f1(e.S.d) + " = " + f2(res.TD) + " · " + grade.label);
+    L.push(t.rpTK + "(" + f1(e.C.k) + " + " + f1(e.R.k) + " + " + f1(e.I.k) + ") / " + f1(e.S.k) + " = " + f2(res.TK) + t.rpK(res.kTotal));
+    L.push("");
+    ORDER.forEach(function (k) {
+      L.push(t.rpEl(k, EL(k).name, f1(e[k].d), t.level[e[k].level], e[k].kCorrect, QUADL(e[k].quad).label));
+    });
+    L.push("");
+    L.push(t.rpProfile + prof.label);
+    L.push(prof.text);
+    L.push("");
+    L.push(t.rpFix + elName(res.rank[3]));
+    L.push("- " + EL(res.rank[3]).fix[0]);
+    L.push("- " + EL(res.rank[3]).fix[1]);
+    L.push(t.rpUse + elName(res.rank[0]));
+    L.push("- " + EL(res.rank[0]).use[0]);
+    return L.join("\n");
+  }
+
+  function resetAll() {
+    answers = new Array(TOTAL).fill(null);
+    part1Locked = false;
+    last = null;
+    render();
+    showView("survey");
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t); showToast._t = setTimeout(function () { toastEl.classList.remove("show"); }, msg.length > 60 ? 5000 : 2200);
+  }
+
+  function showView(view) {
+    if (view === "result") {
+      surveyView.hidden = true; bottomBar.hidden = true;
+      document.body.classList.remove("has-bottombar");
+      resultView.hidden = false;
+      resultView.classList.remove("view-enter"); void resultView.offsetWidth; resultView.classList.add("view-enter");
+    } else {
+      resultView.hidden = true; surveyView.hidden = false; bottomBar.hidden = false;
+      document.body.classList.add("has-bottombar");
+      surveyView.classList.remove("view-enter"); void surveyView.offsetWidth; surveyView.classList.add("view-enter");
+    }
+    window.scrollTo(0, 0);
+  }
+
+  // 언어 전환: 응답과 Part 1 잠금 상태는 그대로 두고 문구만 다시 그린다.
+  function setLang(next) {
+    if (!I18N[next] || next === lang) return;
+    lang = next;
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set("lang", next);
+      history.replaceState(null, "", u.toString());
+    } catch (err) {}
+    applyStatic();
+    buildQuestions();
+    render();
+    if (!resultView.hidden && last) renderResult();
+  }
+  document.querySelectorAll(".lang-switch").forEach(function (sw) {
+    sw.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-lang]");
+      if (b) setLang(b.getAttribute("data-lang"));
+    });
+  });
+
+  document.getElementById("viewResultBtn").addEventListener("click", function () {
+    var t = T();
+    if (!part1Locked) {
+      var n = part1Answered();
+      showToast(n < DO_COUNT ? t.toastP1(DO_COUNT - n) : t.toastConfirm);
+      return;
+    }
+    var answeredCount = answers.filter(function (a) { return a !== null; }).length;
+    if (answeredCount < TOTAL) {
+      var first = answers.indexOf(null);
+      showToast(t.toastAll(TOTAL - answeredCount, qn(first)));
+      return;
+    }
+    renderResult();
+    showView("result");
+  });
+  document.getElementById("backBtn").addEventListener("click", function () { showView("survey"); });
+  document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+  // ---------------- PDF 출력 / PDF 다운로드 ----------------
+  // 웹 페이지(Claude artifact) 안에서는 인쇄 창과 직접 다운로드가 막혀 있어 downloads 기능으로 저장한다.
+  // 파일로 열었을 때는 브라우저 인쇄 창과 일반 다운로드를 쓴다.
+  var PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+  var inArtifact = !!(window.claude && typeof window.claude.use === "function");
+  var dlNS = null, pdfBusy = false;
+  if (inArtifact) { try { window.claude.use("downloads").then(function (n) { dlNS = n; }).catch(function () {}); } catch (err) {} }
+  function loadPdfLib() {
+    return new Promise(function (resolve, reject) {
+      if (window.html2pdf) { resolve(); return; }
+      var sc = document.createElement("script");
+      sc.src = PDF_LIB;
+      sc.onload = function () { resolve(); };
+      sc.onerror = function () { reject(new Error("lib")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function pdfFileName() {
+    var d = new Date();
+    var name = nameEl.value.trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_");
+    return T().pdfFile + (name ? "_" + name : "") + "_" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + ".pdf";
+  }
+  function buildPdfBlob() {
+    // 화면 위치·애니메이션의 영향을 받지 않도록, 보고서를 왼쪽 위 고정 폭 상자에 복제해서 캡처한다.
+    // 폭 700px: A4 본문 폭(약 718px)보다 좁아야 오른쪽이 잘리지 않는다.
+    var src = document.querySelector("#resultView .result-page");
+    var holder = document.createElement("div");
+    holder.className = "pdf-holder";
+    holder.style.cssText = "position:absolute;left:0;top:0;width:700px;padding:0;background:#ffffff;z-index:-1;";
+    var clone = src.cloneNode(true);
+    clone.classList.add("pdf-mode");
+    clone.querySelectorAll("td.wrap-cell").forEach(function (n) { n.style.minWidth = "0"; });
+    clone.querySelectorAll(".lang-switch, .back-btn, .result-actions, .result-top").forEach(function (n) { n.remove(); });
+    clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    clone.querySelectorAll(".item-table-wrap").forEach(function (n) { n.style.overflow = "visible"; });
+    clone.querySelectorAll(".result-card").forEach(function (n) { n.style.boxShadow = "none"; });
+    clone.style.width = "700px"; clone.style.maxWidth = "700px"; clone.style.margin = "0";
+    holder.appendChild(clone);
+    document.body.appendChild(holder);
+    var sx = window.scrollX, sy = window.scrollY;
+    window.scrollTo(0, 0);
+    var opt = {
+      margin: [10, 10, 12, 10],
+      image: { type: "jpeg", quality: 0.92 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0, windowWidth: 700, x: 0, y: 0 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["css", "legacy"], avoid: [".el-block", ".review", ".step-item", ".insight", ".perspective", ".note-box", "tr", ".formula-box", ".stat-tile"] }
+    };
+    function cleanup() { holder.remove(); window.scrollTo(sx, sy); }
+    return window.html2pdf().set(opt).from(clone).outputPdf("blob").then(function (b) { cleanup(); return b; }, function (e) { cleanup(); throw e; });
+  }
+  function savePdf(doneMsg) {
+    if (pdfBusy || !last) return;
+    pdfBusy = true;
+    showToast(T().pdfMaking);
+    var fname = pdfFileName();
+    var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    fonts.then(loadPdfLib).then(buildPdfBlob).then(function (blob) {
+      if (inArtifact) {
+        var ns = dlNS ? Promise.resolve(dlNS) : window.claude.use("downloads");
+        return ns.then(function (d) {
+          if (!d) throw { code: "unavailable" };
+          return d.save({ filename: fname, data: blob });
+        });
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+    }).then(function () {
+      showToast(doneMsg || T().pdfDone);
+    }).catch(function (err) {
+      showToast(err && err.code === "declined" ? T().pdfDeclined : T().pdfFail);
+    }).then(function () { pdfBusy = false; });
+  }
+  document.getElementById("pdfBtn").addEventListener("click", function () { savePdf(); });
+  document.getElementById("printBtn").addEventListener("click", function () {
+    if (inArtifact) { savePdf(T().printViaPdf); return; }
+    try { window.print(); } catch (err) { savePdf(T().printViaPdf); }
+  });
+
+  window.__trust = {
+    Q: Q, DO_KEY: DO_KEY, KN_KEY: KN_KEY, I18N: I18N,
+    compute: function () { return compute(); },
+    setAnswers: function (a) { answers = a.slice(); render(); },
+    isLocked: function () { return part1Locked; },
+    getLang: function () { return lang; }, setLang: setLang,
+    reportText: function () { return buildReportText(); }
+  };
+  document.body.classList.add("has-bottombar");
+  applyStatic();
+  buildQuestions();
+  render();
+})();
+</script>
+</body></html>
